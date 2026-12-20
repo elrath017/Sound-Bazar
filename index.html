@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SoundBazaar India — Buy &amp; Sell Used DJ Sound Systems Locally</title>
+  <meta name="description" content="India's local marketplace for used DJ speakers, dual 18-inch bass bins, amplifiers, Pioneer controllers, lighting, and complete wedding DJ rigs. Test sound locally before you buy." />
+  <meta name="theme-color" content="#ea580c" />
+
+  <!-- Open Graph / Social Sharing -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="SoundBazaar India — Local DJ Sound System Marketplace" />
+  <meta property="og:description" content="Buy and sell verified used DJ speakers, bass cabinets, amplifiers, and full rigs directly with local sellers across India." />
+  <meta property="og:image" content="assets/images/full-dj-setup.jpg" />
+
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif']
+          },
+          colors: {
+            brand: {
+              50: '#fff7ed',
+              100: '#ffedd5',
+              500: '#f97316',
+              600: '#ea580c',
+              700: '#c2410c'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="css/styles.css" />
+  <script defer src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased min-h-screen flex flex-col">
+  <a href="#listingsContainer" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[70] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-orange-600 focus:text-white focus:text-sm focus:font-semibold">
+    Skip to listings
+  </a>
+
+  <!-- Top Sticky Header -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/90 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
+      <!-- Brand -->
+      <button id="brandHomeBtn" type="button" class="flex items-center gap-2.5 shrink-0 text-left group" aria-label="SoundBazaar India Home">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 to-orange-700 flex items-center justify-center text-white shadow-sm group-hover:scale-105 transition-transform">
+          <i data-lucide="speaker" class="w-5 h-5"></i>
+        </div>
+        <div class="leading-tight">
+          <div class="font-display font-extrabold text-base sm:text-lg tracking-tight text-slate-900">
+            Sound<span class="text-orange-600">Bazaar</span>
+          </div>
+          <div class="hidden sm:block text-[11px] font-medium text-slate-500">India DJ Gear Marketplace</div>
+        </div>
+      </button>
+
+      <!-- Buyer Location Picker Pill -->
+      <button id="openLocationBtn" type="button" aria-label="Change your city and state" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-slate-100 hover:bg-orange-50 hover:text-orange-700 border border-slate-200 hover:border-orange-200 transition text-xs sm:text-sm font-medium text-slate-700 max-w-[170px] sm:max-w-[235px] shrink-0">
+        <i data-lucide="map-pin" class="w-4 h-4 text-orange-600 shrink-0"></i>
+        <span id="headerLocationLabel" class="truncate">Ranchi, Jharkhand</span>
+        <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+      </button>
+
+      <!-- Desktop Search -->
+      <div class="hidden md:flex flex-1 max-w-md relative">
+        <label for="desktopSearchInput" class="sr-only">Search DJ gear</label>
+        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+        <input id="desktopSearchInput" type="search" autocomplete="off" placeholder="Search JBL, Ahuja, 18&quot; bass, mixer, amp..." class="w-full pl-10 pr-4 py-2 text-sm bg-slate-100 border border-transparent focus:bg-white focus:border-orange-400 focus:ring-2 focus:ring-orange-100 rounded-xl outline-none transition" />
+      </div>
+
+      <!-- Nav Actions -->
+      <nav class="flex items-center gap-1 sm:gap-1.5 shrink-0" aria-label="Primary actions">
+        <button id="navChatsBtn" type="button" class="hidden sm:flex relative p-2 sm:px-3 sm:py-2 rounded-xl text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition items-center gap-1.5 text-sm font-medium" title="In-App Chats" aria-label="In-App Chats">
+          <i data-lucide="message-circle" class="w-5 h-5"></i>
+          <span class="hidden lg:inline">Chats</span>
+          <span id="chatCountBadge" class="hidden absolute -top-0.5 -right-0.5 sm:static bg-orange-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full leading-none">0</span>
+        </button>
+
+        <button id="navSavedBtn" type="button" class="hidden sm:flex relative p-2 sm:px-3 sm:py-2 rounded-xl text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition items-center gap-1.5 text-sm font-medium" title="Saved Gear" aria-label="Saved Gear">
+          <i data-lucide="heart" class="w-5 h-5"></i>
+          <span class="hidden lg:inline">Saved</span>
+          <span id="savedCountBadge" class="hidden bg-slate-200 text-slate-800 text-[10px] font-bold px-1.5 py-0.5 rounded-full leading-none">0</span>
+        </button>
+
+        <button id="navMyAdsBtn" type="button" class="hidden sm:flex px-3 py-2 rounded-xl text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition items-center gap-1.5 text-sm font-medium" title="My Posted Ads" aria-label="My Posted Ads">
+          <i data-lucide="tag" class="w-4 h-4"></i>
+          <span class="hidden lg:inline">My Ads</span>
+        </button>
+
+        <button id="authNavBtn" type="button" class="px-2.5 sm:px-3 py-2 rounded-xl border border-slate-200 hover:border-orange-300 hover:bg-orange-50 text-slate-700 hover:text-orange-700 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 min-h-[38px]" title="Login or Account">
+          <i data-lucide="user" class="w-4 h-4"></i>
+          <span id="authNavLabel">Login</span>
+        </button>
+
+        <button id="openSellBtn" type="button" class="hidden sm:flex px-3.5 sm:px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 active:scale-95 text-white text-xs sm:text-sm font-semibold shadow-sm transition items-center gap-1.5">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>Sell Gear</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Mobile Search + Filter Trigger Bar -->
+    <div class="md:hidden px-3 pb-2.5 flex items-center gap-2">
+      <div class="relative flex-1">
+        <label for="mobileSearchInput" class="sr-only">Search DJ gear</label>
+        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+        <input id="mobileSearchInput" type="search" autocomplete="off" placeholder="Search speakers, bass, amp, mixer..." class="w-full pl-9 pr-3 py-2.5 text-base sm:text-sm bg-slate-100 border border-transparent focus:bg-white focus:border-orange-400 rounded-xl outline-none" />
+      </div>
+      <button id="openMobileFilterBtn" type="button" class="relative px-3 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shrink-0 flex items-center gap-1.5 min-h-[42px] active:scale-95 transition">
+        <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+        <span>Filter</span>
+        <span id="mobileFilterCountBadge" class="hidden bg-orange-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full leading-none">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Compact Value-Prop Hero Banner (hidden while searching or in Saved/My Ads) -->
+  <section id="heroBanner" class="hero-surface text-white relative overflow-hidden">
+    <div class="hero-grid absolute inset-0 pointer-events-none" aria-hidden="true"></div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 sm:py-7 relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div class="space-y-2 max-w-2xl">
+        <div class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-orange-500/20 text-orange-200 border border-orange-400/30">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5 text-orange-400"></i>
+          <span>Direct Local Deals • Zero Commission</span>
+        </div>
+        <h1 class="font-display font-extrabold text-xl sm:text-2xl lg:text-3xl tracking-tight leading-tight">
+          Buy &amp; Sell Pre-Owned <span class="text-orange-400">DJ Sound Systems</span> Near You
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-xl">
+          Connect directly with DJ shops and sound rental owners for tops, dual 18&quot; bass bins, amplifiers, mixers &amp; truss lighting. Test coil output live before you pay.
+        </p>
+      </div>
+
+      <div class="flex flex-col sm:flex-row lg:flex-col items-start sm:items-center lg:items-end gap-3 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <button id="heroBrowseBtn" type="button" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 text-xs sm:text-sm font-semibold transition">
+            Browse Nearby
+          </button>
+          <button id="heroSellBtn" type="button" class="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs sm:text-sm font-semibold shadow-sm transition inline-flex items-center gap-1.5">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Post Free Ad</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-4 text-[11px] sm:text-xs text-slate-300">
+          <div class="flex items-baseline gap-1">
+            <span id="heroStatListings" class="font-display font-extrabold text-sm sm:text-base text-white">12+</span>
+            <span>Active Rigs</span>
+          </div>
+          <span class="text-slate-600" aria-hidden="true">|</span>
+          <div class="flex items-baseline gap-1">
+            <span id="heroStatStates" class="font-display font-extrabold text-sm sm:text-base text-white">14</span>
+            <span>States</span>
+          </div>
+          <span class="text-slate-600" aria-hidden="true">|</span>
+          <div class="flex items-baseline gap-1">
+            <span class="font-display font-extrabold text-sm sm:text-base text-emerald-400">Free</span>
+            <span>Listings</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Location Proximity & Filter Strip -->
+  <section id="catalogSection" class="bg-white border-b border-slate-200 scroll-mt-16">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 space-y-3">
+      <!-- Category Pills -->
+      <div id="categoryPills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5" role="group" aria-label="Gear categories"></div>
+
+      <!-- Location Scope + Filters Row -->
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2 pt-2 border-t border-slate-100">
+        <!-- Location Scope Segmented Pills -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider mr-1 hidden sm:inline shrink-0">Location:</span>
+          <div id="locationScopeGroup" class="inline-flex items-center gap-1 bg-slate-100 p-1 rounded-xl shrink-0" role="group" aria-label="Location proximity filter">
+            <button data-scope="nearby" type="button" class="scope-btn shrink-0 px-2.5 py-1.5 sm:py-1 rounded-lg text-xs font-semibold transition">Nearby First (City → State)</button>
+            <button data-scope="city" type="button" class="scope-btn shrink-0 px-2.5 py-1.5 sm:py-1 rounded-lg text-xs font-semibold transition">My City Only</button>
+            <button data-scope="state" type="button" class="scope-btn shrink-0 px-2.5 py-1.5 sm:py-1 rounded-lg text-xs font-semibold transition">My State Only</button>
+            <button data-scope="custom" type="button" class="scope-btn shrink-0 px-2.5 py-1.5 sm:py-1 rounded-lg text-xs font-semibold transition">Pick State/City</button>
+          </div>
+
+          <div id="customLocationFilters" class="hidden flex items-center gap-1.5 shrink-0">
+            <label for="filterStateSelect" class="sr-only">Filter by state</label>
+            <select id="filterStateSelect" class="text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 font-medium text-slate-700 outline-none focus:border-orange-500"></select>
+            <label for="filterCitySelect" class="sr-only">Filter by city</label>
+            <select id="filterCitySelect" class="text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 font-medium text-slate-700 outline-none focus:border-orange-500"></select>
+          </div>
+        </div>
+
+        <!-- Condition, Budget & Sort (Desktop inline) -->
+        <div class="hidden md:flex flex-wrap items-center gap-2">
+          <label for="conditionFilter" class="sr-only">Condition</label>
+          <select id="conditionFilter" class="text-xs bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 font-medium text-slate-700 outline-none focus:border-orange-500">
+            <option value="all">Any Condition</option>
+            <option value="Like New">Like New</option>
+            <option value="Good">Good</option>
+            <option value="Fair">Fair</option>
+            <option value="Needs Repair">Needs Repair</option>
+          </select>
+
+          <label for="priceFilter" class="sr-only">Maximum price</label>
+          <select id="priceFilter" class="text-xs bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 font-medium text-slate-700 outline-none focus:border-orange-500">
+            <option value="all">Any Price</option>
+            <option value="25000">Under ₹25,000</option>
+            <option value="50000">Under ₹50,000</option>
+            <option value="100000">Under ₹1,00,000</option>
+            <option value="300000">Under ₹3,00,000</option>
+          </select>
+
+          <label for="sortSelect" class="sr-only">Sort listings</label>
+          <select id="sortSelect" class="text-xs bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 font-semibold text-slate-800 outline-none focus:border-orange-500">
+            <option value="nearest">Sort: Nearest First</option>
+            <option value="price_asc">Price: Low to High</option>
+            <option value="price_desc">Price: High to Low</option>
+            <option value="newest">Newest Listed</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Active View Banner -->
+  <div id="viewStatusBar" class="max-w-7xl w-full mx-auto px-3 sm:px-6 pt-5">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h2 id="mainViewTitle" class="font-display text-lg sm:text-xl font-bold text-slate-900">Local DJ Gear Near Ranchi, Jharkhand</h2>
+        <p id="mainViewSubtitle" class="text-xs sm:text-sm text-slate-500">Default proximity order: Ranchi first → Jharkhand → All India.</p>
+      </div>
+      <div class="flex items-center gap-2.5">
+        <span id="resultsCountPill" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-200/80 text-slate-700">12 listings</span>
+        <button id="resetFiltersBtn" type="button" class="hidden text-xs font-semibold text-orange-600 hover:text-orange-700 underline underline-offset-2">Reset filters</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Marketplace Grid -->
+  <main id="listingsContainer" class="max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 flex-1 space-y-8"></main>
+
+  <!-- Professional Multi-Column Footer -->
+  <footer class="bg-slate-900 text-slate-300 mt-12 pb-20 sm:pb-0">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+      <div class="space-y-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-orange-500 to-orange-700 flex items-center justify-center text-white">
+            <i data-lucide="speaker" class="w-4 h-4"></i>
+          </div>
+          <span class="font-display font-extrabold text-lg text-white">Sound<span class="text-orange-400">Bazaar</span></span>
+        </div>
+        <p class="text-xs leading-relaxed text-slate-400">
+          India's community marketplace built for DJs, tent houses, and live sound rental pros to trade used speakers, bass bins, amps, and stage lighting locally.
+        </p>
+      </div>
+
+      <div>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-white mb-3">Popular Categories</h3>
+        <ul class="space-y-2 text-xs text-slate-400">
+          <li><button type="button" data-footer-cat="Top Speakers" class="hover:text-orange-400 transition">Top Speakers</button></li>
+          <li><button type="button" data-footer-cat="Bass / Subwoofers" class="hover:text-orange-400 transition">Bass / Subwoofers</button></li>
+          <li><button type="button" data-footer-cat="Amplifiers" class="hover:text-orange-400 transition">Amplifiers</button></li>
+          <li><button type="button" data-footer-cat="Mixers &amp; Controllers" class="hover:text-orange-400 transition">Mixers &amp; Controllers</button></li>
+          <li><button type="button" data-footer-cat="Full DJ Setup" class="hover:text-orange-400 transition">Full DJ Setup</button></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-white mb-3">Top DJ Hubs</h3>
+        <ul class="space-y-2 text-xs text-slate-400">
+          <li><button type="button" data-footer-city="Ranchi" data-footer-state="Jharkhand" class="hover:text-orange-400 transition">Ranchi, Jharkhand</button></li>
+          <li><button type="button" data-footer-city="Patna" data-footer-state="Bihar" class="hover:text-orange-400 transition">Patna, Bihar</button></li>
+          <li><button type="button" data-footer-city="Kolkata" data-footer-state="West Bengal" class="hover:text-orange-400 transition">Kolkata, West Bengal</button></li>
+          <li><button type="button" data-footer-city="New Delhi" data-footer-state="Delhi" class="hover:text-orange-400 transition">New Delhi, Delhi</button></li>
+          <li><button type="button" data-footer-city="Mumbai" data-footer-state="Maharashtra" class="hover:text-orange-400 transition">Mumbai, Maharashtra</button></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-white mb-3">Safe Buying Checklist</h3>
+        <ul class="space-y-2 text-xs text-slate-400 leading-relaxed">
+          <li class="flex items-start gap-2">
+            <i data-lucide="check" class="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5"></i>
+            <span>Always run a live sound check for coil rub &amp; clipping.</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <i data-lucide="check" class="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5"></i>
+            <span>Inspect original drivers, crossovers &amp; GST bill if available.</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <i data-lucide="check" class="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5"></i>
+            <span>Meet at the seller's shop or godown before final payment.</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="border-t border-slate-800">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-500">
+        <span>© 2026 SoundBazaar India. Local demo marketplace (data stored in your browser).</span>
+        <span>Built for fast, zero-commission local audio deals.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL 1: Listing Detail Modal -->
+  <div id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailTitle" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl w-full max-w-4xl max-h-[92dvh] overflow-y-auto animate-fade-up pb-safe">
+      <div class="sticky top-0 z-10 bg-white/95 backdrop-blur-md border-b border-slate-100 px-4 sm:px-6 py-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <div id="detailProximityBadge" class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full shrink-0"></div>
+          <span id="detailCategoryTag" class="hidden sm:inline text-xs font-medium text-slate-500 truncate"></span>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="detailShareBtn" type="button" class="p-2 rounded-full hover:bg-slate-100 text-slate-600 transition" title="Copy shareable link" aria-label="Share listing">
+            <i data-lucide="share-2" class="w-4 h-4"></i>
+          </button>
+          <button id="detailSaveBtn" type="button" class="p-2 rounded-full hover:bg-slate-100 text-slate-600 transition" title="Save listing" aria-label="Save listing">
+            <i data-lucide="heart" class="w-5 h-5"></i>
+          </button>
+          <button id="closeDetailBtn" type="button" class="p-2 rounded-full hover:bg-slate-100 text-slate-600 transition" title="Close" aria-label="Close listing details">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-5 p-4 sm:p-6">
+        <div class="md:col-span-7 space-y-4">
+          <div class="rounded-xl overflow-hidden bg-slate-100 border border-slate-200 aspect-[4/3]">
+            <img id="detailImg" src="" alt="DJ Gear" class="w-full h-full object-cover" />
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3">
+              <div class="text-[11px] text-slate-500 font-medium">Brand</div>
+              <div id="detailBrand" class="text-sm font-bold text-slate-900 mt-0.5 truncate">—</div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3">
+              <div class="text-[11px] text-slate-500 font-medium">Condition</div>
+              <div id="detailCondition" class="text-sm font-bold text-slate-900 mt-0.5 truncate">—</div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3">
+              <div class="text-[11px] text-slate-500 font-medium">Power / Spec</div>
+              <div id="detailPower" class="text-sm font-bold text-slate-900 mt-0.5 truncate">—</div>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/70">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Seller Description</h3>
+            <p id="detailDesc" class="text-sm text-slate-700 leading-relaxed"></p>
+          </div>
+        </div>
+
+        <div class="md:col-span-5 flex flex-col justify-between gap-4">
+          <div class="space-y-4">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span id="detailPrice" class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">₹0</span>
+                <span id="detailNegotiable" class="text-xs font-semibold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">Negotiable</span>
+              </div>
+              <h2 id="detailTitle" class="font-display text-base sm:text-lg font-bold text-slate-900 mt-1.5 leading-snug"></h2>
+              <div class="flex items-center flex-wrap gap-1.5 text-xs text-slate-500 mt-2">
+                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-orange-500 shrink-0"></i>
+                <span id="detailLocation"></span>
+                <span aria-hidden="true">•</span>
+                <span id="detailPosted"></span>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl border border-slate-200 bg-white flex items-center gap-3">
+              <div id="detailSellerAvatar" class="w-11 h-11 rounded-full bg-orange-100 text-orange-700 font-bold flex items-center justify-center text-base shrink-0">RS</div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5">
+                  <span id="detailSellerName" class="font-bold text-sm text-slate-900 truncate"></span>
+                  <span class="inline-flex items-center gap-0.5 text-[10px] font-semibold bg-emerald-50 text-emerald-700 px-1.5 py-0.5 rounded border border-emerald-200/70">
+                    <i data-lucide="badge-check" class="w-3 h-3"></i>
+                    Verified
+                  </span>
+                </div>
+                <div class="text-xs text-slate-500 mt-0.5">Local DJ Audio Seller • Usually replies in 10 mins</div>
+              </div>
+            </div>
+
+            <div class="space-y-2.5 pt-1">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Buy or Contact Seller</div>
+
+              <button id="detailChatBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-sm transition">
+                <i data-lucide="message-square" class="w-4 h-4"></i>
+                <span>Chat In-App / Make Offer</span>
+              </button>
+
+              <a id="detailWhatsappLink" href="#" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-sm transition">
+                <i data-lucide="phone-forwarded" class="w-4 h-4"></i>
+                <span>Buy on WhatsApp</span>
+              </a>
+
+              <div class="border border-slate-200 rounded-xl p-3 bg-slate-50 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="text-xs font-semibold text-slate-600">Direct Phone Contact</div>
+                  <button id="revealPhoneBtn" type="button" class="text-xs font-bold text-orange-600 hover:text-orange-700">Show Number</button>
+                </div>
+                <div id="revealedPhoneBox" class="hidden flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-lg px-3 py-2">
+                  <a id="telLink" href="#" class="font-bold text-sm text-slate-900 hover:text-orange-600">+91 98351 00000</a>
+                  <button id="copyPhoneBtn" type="button" class="text-xs font-semibold px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 transition">Copy</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-amber-50 border border-amber-200/80 rounded-xl p-3 text-xs text-amber-900 flex items-start gap-2">
+            <i data-lucide="shield-check" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+            <span>Meet at the seller's shop or warehouse for a live sound check before transferring full payment.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Sell / Edit Gear Modal -->
+  <div id="sellModal" role="dialog" aria-modal="true" aria-labelledby="sellModalTitle" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl w-full max-w-2xl max-h-[92dvh] overflow-y-auto animate-fade-up pb-safe">
+      <div class="sticky top-0 z-10 bg-white border-b border-slate-100 px-5 py-3.5 flex items-center justify-between">
+        <div>
+          <h2 id="sellModalTitle" class="font-display text-base sm:text-lg font-bold text-slate-900">Sell Your Old DJ Sound Gear</h2>
+          <p id="sellModalSubtitle" class="text-xs text-slate-500">List speakers, bass bins, amps, or full setups for local buyers</p>
+        </div>
+        <button id="closeSellBtn" type="button" class="p-2 rounded-full hover:bg-slate-100 text-slate-500" aria-label="Close form">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="sellForm" class="p-5 space-y-4">
+        <div>
+          <label for="sellTitle" class="block text-xs font-semibold text-slate-700 mb-1">Ad Title *</label>
+          <input id="sellTitle" required maxlength="120" type="text" placeholder="e.g., Ahuja Dual 15 inch DJ Top Speaker Pair (2000W)" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:border-orange-500 focus:ring-2 focus:ring-orange-100 outline-none" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="sellCategory" class="block text-xs font-semibold text-slate-700 mb-1">Category *</label>
+            <select id="sellCategory" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white outline-none focus:border-orange-500">
+              <option value="Top Speakers">Top Speakers</option>
+              <option value="Bass / Subwoofers">Bass / Subwoofers</option>
+              <option value="Amplifiers">Amplifiers</option>
+              <option value="Mixers &amp; Controllers">Mixers &amp; Controllers</option>
+              <option value="Full DJ Setup">Full DJ Setup</option>
+              <option value="Lighting &amp; Truss">Lighting &amp; Truss</option>
+            </select>
+          </div>
+          <div>
+            <label for="sellBrand" class="block text-xs font-semibold text-slate-700 mb-1">Brand *</label>
+            <input id="sellBrand" required maxlength="50" type="text" placeholder="e.g., JBL, Ahuja, Studiomaster, Stranger" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl outline-none focus:border-orange-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="sellPrice" class="block text-xs font-semibold text-slate-700 mb-1">Price (₹ INR) *</label>
+            <input id="sellPrice" required type="number" min="500" step="100" placeholder="e.g., 35000" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl outline-none focus:border-orange-500" />
+          </div>
+          <div>
+            <label for="sellCondition" class="block text-xs font-semibold text-slate-700 mb-1">Condition *</label>
+            <select id="sellCondition" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white outline-none focus:border-orange-500">
+              <option value="Like New">Like New</option>
+              <option value="Good" selected>Good</option>
+              <option value="Fair">Fair</option>
+              <option value="Needs Repair">Needs Repair</option>
+            </select>
+          </div>
+          <div>
+            <label for="sellPower" class="block text-xs font-semibold text-slate-700 mb-1">Power / Spec</label>
+            <input id="sellPower" maxlength="40" type="text" placeholder="e.g., 2000W RMS" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl outline-none focus:border-orange-500" />
+          </div>
+        </div>
+
+        <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+          <input id="sellNegotiable" type="checkbox" checked class="rounded text-orange-600 focus:ring-orange-500" />
+          <span>Price is negotiable</span>
+        </label>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="sellState" class="block text-xs font-semibold text-slate-700 mb-1">State *</label>
+            <select id="sellState" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white outline-none focus:border-orange-500"></select>
+          </div>
+          <div>
+            <label for="sellCity" class="block text-xs font-semibold text-slate-700 mb-1">City *</label>
+            <select id="sellCity" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white outline-none focus:border-orange-500"></select>
+          </div>
+          <div>
+            <label for="sellArea" class="block text-xs font-semibold text-slate-700 mb-1">Area / Locality *</label>
+            <input id="sellArea" required maxlength="60" type="text" placeholder="e.g., Lalpur, Main Road" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl outline-none focus:border-orange-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="sellSellerName" class="block text-xs font-semibold text-slate-700 mb-1">Your Name / Shop Name *</label>
+            <input id="sellSellerName" required maxlength="60" type="text" placeholder="e.g., Sharma DJ &amp; Sound" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl outline-none focus:border-orange-500" />
+          </div>
+          <div>
+            <label for="sellPhone" class="block text-xs font-semibold text-slate-700 mb-1">Phone / WhatsApp (10 digits) *</label>
+            <input id="sellPhone" required type="tel" pattern="[0-9]{10}" maxlength="10" placeholder="e.g., 9835123456" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl outline-none focus:border-orange-500" />
+          </div>
+        </div>
+
+        <div>
+          <label for="sellDesc" class="block text-xs font-semibold text-slate-700 mb-1">Description *</label>
+          <textarea id="sellDesc" required maxlength="800" rows="3" placeholder="Mention speaker cone/coil condition, age, bill availability, and whether buyers can test sound..." class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl outline-none focus:border-orange-500"></textarea>
+        </div>
+
+        <div>
+          <label for="sellPhotoInput" class="block text-xs font-semibold text-slate-700 mb-1">Product Photo (auto-optimized — uses category photo if blank)</label>
+          <div class="flex items-center gap-3">
+            <input id="sellPhotoInput" type="file" accept="image/*" class="text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-orange-50 file:text-orange-700 hover:file:bg-orange-100" />
+            <img id="sellPhotoPreview" src="" alt="Uploaded preview" class="hidden w-16 h-12 object-cover rounded-lg border border-slate-200 shrink-0" />
+          </div>
+        </div>
+
+        <div class="pt-3 flex items-center justify-end gap-2 border-t border-slate-100">
+          <button id="cancelSellBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
+          <button id="sellSubmitBtn" type="submit" class="px-5 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-sm font-semibold shadow-sm transition">Post Listing Free</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Buyer Location Picker Modal -->
+  <div id="locationModal" role="dialog" aria-modal="true" aria-labelledby="locationModalTitle" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-3">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-fade-up pb-safe">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="map-pin" class="w-5 h-5 text-orange-600"></i>
+          <h2 id="locationModalTitle" class="font-display text-base font-bold text-slate-900">Set Your Location</h2>
+        </div>
+        <button id="closeLocationBtn" type="button" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-500" aria-label="Close location picker">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <p class="text-xs text-slate-600">We automatically prioritize DJ sellers in <strong>your city first</strong>, then <strong>your state</strong>, then across India.</p>
+
+        <div class="space-y-3">
+          <div>
+            <label for="buyerStateSelect" class="block text-xs font-semibold text-slate-700 mb-1">Your State</label>
+            <select id="buyerStateSelect" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white outline-none focus:border-orange-500"></select>
+          </div>
+          <div>
+            <label for="buyerCitySelect" class="block text-xs font-semibold text-slate-700 mb-1">Your City</label>
+            <select id="buyerCitySelect" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white outline-none focus:border-orange-500"></select>
+          </div>
+        </div>
+
+        <div>
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Quick Switch Cities</div>
+          <div id="quickCitiesGrid" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <button id="applyLocationBtn" type="button" class="w-full py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-sm font-semibold shadow-sm transition">Update My Location</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: In-Built Chat Modal -->
+  <div id="chatModal" role="dialog" aria-modal="true" aria-labelledby="chatModalTitle" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl w-full max-w-4xl h-[92dvh] sm:h-[85vh] flex overflow-hidden animate-fade-up pb-safe">
+      <!-- Left Thread List -->
+      <div id="chatSidebar" class="w-full sm:w-80 border-r border-slate-200 flex flex-col bg-slate-50 shrink-0">
+        <div class="px-4 py-3.5 border-b border-slate-200 bg-white flex items-center justify-between">
+          <h2 id="chatModalTitle" class="font-display font-bold text-sm text-slate-900 flex items-center gap-1.5">
+            <i data-lucide="messages-square" class="w-4 h-4 text-orange-600"></i>
+            <span>In-App Chats</span>
+          </h2>
+          <button id="closeChatSidebarBtn" type="button" class="sm:hidden p-1.5 rounded-lg hover:bg-slate-100 text-slate-500" aria-label="Close chats">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div id="chatThreadList" class="flex-1 overflow-y-auto divide-y divide-slate-200/70"></div>
+      </div>
+
+      <!-- Right Active Conversation -->
+      <div id="chatMainPane" class="hidden sm:flex flex-1 flex-col bg-white min-w-0">
+        <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between gap-2 bg-white">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <button id="chatBackMobileBtn" type="button" class="sm:hidden p-1.5 rounded-lg hover:bg-slate-100 text-slate-600" aria-label="Back to chat threads">
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            </button>
+            <img id="chatListingThumb" src="" alt="" class="w-10 h-10 rounded-lg object-cover border border-slate-200 shrink-0 hidden" />
+            <div class="min-w-0">
+              <div id="chatSellerHeader" class="font-bold text-sm text-slate-900 truncate">Select a conversation</div>
+              <div id="chatListingSubheader" class="text-xs text-slate-500 truncate">Start chatting from any DJ listing</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <a id="chatWhatsappJump" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold items-center gap-1">
+              <span>WhatsApp</span>
+            </a>
+            <button id="closeChatBtn" type="button" class="p-2 rounded-full hover:bg-slate-100 text-slate-500" aria-label="Close chats">
+              <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+          </div>
+        </div>
+
+        <div id="chatMessagesArea" class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50/70"></div>
+
+        <div id="chatComposerWrap" class="hidden border-t border-slate-200 bg-white p-3 space-y-2.5">
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <button type="button" class="quick-msg-chip shrink-0 text-xs px-2.5 py-1 rounded-full bg-slate-100 hover:bg-orange-50 hover:text-orange-700 font-medium text-slate-700 transition" data-msg="Hi, is this still available?">Is this available?</button>
+            <button type="button" class="quick-msg-chip shrink-0 text-xs px-2.5 py-1 rounded-full bg-slate-100 hover:bg-orange-50 hover:text-orange-700 font-medium text-slate-700 transition" data-msg="Can I come for a sound test before buying?">Can I test sound?</button>
+            <button type="button" class="quick-msg-chip shrink-0 text-xs px-2.5 py-1 rounded-full bg-slate-100 hover:bg-orange-50 hover:text-orange-700 font-medium text-slate-700 transition" data-msg="What is your best final price?">Best final price?</button>
+            <button id="toggleOfferBtn" type="button" class="shrink-0 text-xs px-2.5 py-1 rounded-full bg-orange-100 hover:bg-orange-200 text-orange-800 font-semibold transition">₹ Make Offer</button>
+          </div>
+
+          <div id="offerInputRow" class="hidden flex items-center gap-2 bg-orange-50 p-2 rounded-xl border border-orange-200">
+            <label for="offerAmountInput" class="text-xs font-bold text-orange-800 pl-1">Your Offer (₹):</label>
+            <input id="offerAmountInput" type="number" min="500" step="500" placeholder="Enter amount" class="flex-1 px-2.5 py-1 text-sm bg-white border border-orange-300 rounded-lg outline-none" />
+            <button id="sendOfferBtn" type="button" class="px-3 py-1.5 rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-xs font-semibold">Send Offer</button>
+          </div>
+
+          <form id="chatSendForm" class="flex items-center gap-2">
+            <label for="chatMessageInput" class="sr-only">Message seller</label>
+            <input id="chatMessageInput" type="text" maxlength="500" placeholder="Type a message to seller..." class="flex-1 px-3.5 py-2 text-sm bg-slate-100 border border-transparent focus:bg-white focus:border-orange-400 rounded-xl outline-none" />
+            <button type="submit" class="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-sm font-semibold transition shrink-0">Send</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: Login / Sign Up / Account Modal -->
+  <div id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-3">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-fade-up pb-safe">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-orange-100 text-orange-600 flex items-center justify-center">
+            <i data-lucide="user-circle" class="w-5 h-5"></i>
+          </div>
+          <h2 id="authModalTitle" class="font-display text-base font-bold text-slate-900">Login to SoundBazaar</h2>
+        </div>
+        <button id="closeAuthBtn" type="button" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-500" aria-label="Close account modal">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="authLoggedOutView" class="p-5 space-y-4">
+        <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-xl" role="tablist">
+          <button id="tabLoginBtn" type="button" role="tab" aria-selected="true" class="py-1.5 rounded-lg text-xs font-semibold bg-white text-orange-700 shadow-sm transition">Login</button>
+          <button id="tabSignupBtn" type="button" role="tab" aria-selected="false" class="py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">Create Account</button>
+        </div>
+
+        <form id="loginForm" class="space-y-3">
+          <div>
+            <label for="loginIdentifier" class="block text-xs font-semibold text-slate-700 mb-1">Mobile Number or Email *</label>
+            <input id="loginIdentifier" required type="text" placeholder="e.g., 9835123456 or rahul@example.com" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100" />
+          </div>
+          <div>
+            <label for="loginPassword" class="block text-xs font-semibold text-slate-700 mb-1">Password or OTP *</label>
+            <input id="loginPassword" required type="password" placeholder="Enter password or 4-digit OTP" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100" />
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-sm font-semibold shadow-sm transition">Login</button>
+        </form>
+
+        <form id="signupForm" class="hidden space-y-3">
+          <div>
+            <label for="signupName" class="block text-xs font-semibold text-slate-700 mb-1">Full Name or DJ Shop Name *</label>
+            <input id="signupName" required maxlength="60" type="text" placeholder="e.g., Rahul DJ &amp; Sound" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl outline-none focus:border-orange-500" />
+          </div>
+          <div>
+            <label for="signupPhone" class="block text-xs font-semibold text-slate-700 mb-1">10-Digit Mobile / WhatsApp *</label>
+            <input id="signupPhone" required type="tel" pattern="[0-9]{10}" maxlength="10" placeholder="e.g., 9835123456" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl outline-none focus:border-orange-500" />
+          </div>
+          <div>
+            <label for="signupEmail" class="block text-xs font-semibold text-slate-700 mb-1">Email (optional)</label>
+            <input id="signupEmail" type="email" placeholder="e.g., rahul@example.com" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl outline-none focus:border-orange-500" />
+          </div>
+          <div>
+            <label for="signupPassword" class="block text-xs font-semibold text-slate-700 mb-1">Create Password *</label>
+            <input id="signupPassword" required type="password" minlength="4" placeholder="Min 4 characters" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl outline-none focus:border-orange-500" />
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-sm font-semibold shadow-sm transition">Create Free Account</button>
+        </form>
+
+        <div class="pt-3 border-t border-slate-100 space-y-2">
+          <button id="demoLoginBtn" type="button" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">Quick Demo Login (Rahul DJ, Ranchi)</button>
+          <p class="text-[11px] text-slate-400 text-center">Demo mode: account info is stored locally on your device.</p>
+        </div>
+      </div>
+
+      <div id="authLoggedInView" class="hidden p-5 space-y-4">
+        <div class="flex items-center gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+          <div id="accountAvatar" class="w-12 h-12 rounded-full bg-orange-600 text-white font-bold flex items-center justify-center text-base shrink-0">RD</div>
+          <div class="min-w-0 flex-1">
+            <div id="accountName" class="font-bold text-slate-900 truncate">Rahul DJ</div>
+            <div id="accountContact" class="text-xs text-slate-500 truncate">+91 9835123456</div>
+            <div id="accountCity" class="text-[11px] font-medium text-emerald-700 mt-0.5">Verified Member • Ranchi</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+            <div id="accMyAdsCount" class="font-display text-base font-extrabold text-slate-900">0</div>
+            <div class="text-[11px] text-slate-500">My Ads</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+            <div id="accSavedCount" class="font-display text-base font-extrabold text-slate-900">0</div>
+            <div class="text-[11px] text-slate-500">Saved</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+            <div id="accChatsCount" class="font-display text-base font-extrabold text-slate-900">0</div>
+            <div class="text-[11px] text-slate-500">Chats</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 pt-1">
+          <button id="accountGoMyAdsBtn" type="button" class="flex-1 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition">View My Ads</button>
+          <button id="logoutBtn" type="button" class="flex-1 py-2 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-semibold transition">Log Out</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 6: Mobile Filter & Sort Bottom Sheet -->
+  <div id="mobileFilterModal" role="dialog" aria-modal="true" aria-labelledby="mobileFilterTitle" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end justify-center">
+    <div class="bg-white rounded-t-3xl shadow-2xl w-full max-w-lg max-h-[85dvh] overflow-y-auto animate-fade-up pb-safe">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between sticky top-0 bg-white">
+        <h2 id="mobileFilterTitle" class="font-display text-base font-bold text-slate-900 flex items-center gap-2">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4 text-orange-600"></i>
+          <span>Filters &amp; Sort</span>
+        </h2>
+        <button id="closeMobileFilterBtn" type="button" class="p-2 rounded-full hover:bg-slate-100 text-slate-500" aria-label="Close filters">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div>
+          <label for="mobileSortSelect" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Sort Results</label>
+          <select id="mobileSortSelect" class="w-full px-3.5 py-2.5 text-base bg-slate-50 border border-slate-200 rounded-xl font-semibold text-slate-800 outline-none focus:border-orange-500">
+            <option value="nearest">Nearest First (City → State)</option>
+            <option value="price_asc">Price: Low to High</option>
+            <option value="price_desc">Price: High to Low</option>
+            <option value="newest">Newest Listed</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="mobileConditionFilter" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Equipment Condition</label>
+          <select id="mobileConditionFilter" class="w-full px-3.5 py-2.5 text-base bg-slate-50 border border-slate-200 rounded-xl font-medium text-slate-800 outline-none focus:border-orange-500">
+            <option value="all">Any Condition</option>
+            <option value="Like New">Like New</option>
+            <option value="Good">Good</option>
+            <option value="Fair">Fair</option>
+            <option value="Needs Repair">Needs Repair</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="mobilePriceFilter" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Max Budget (₹)</label>
+          <select id="mobilePriceFilter" class="w-full px-3.5 py-2.5 text-base bg-slate-50 border border-slate-200 rounded-xl font-medium text-slate-800 outline-none focus:border-orange-500">
+            <option value="all">Any Price</option>
+            <option value="25000">Under ₹25,000</option>
+            <option value="50000">Under ₹50,000</option>
+            <option value="100000">Under ₹1,00,000</option>
+            <option value="300000">Under ₹3,00,000</option>
+          </select>
+        </div>
+
+        <div class="pt-2 flex items-center gap-2.5">
+          <button id="mobileClearFilterBtn" type="button" class="flex-1 py-3 rounded-xl border border-slate-200 text-slate-700 font-semibold text-sm">Reset All</button>
+          <button id="mobileApplyFilterBtn" type="button" class="flex-1 py-3 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-semibold text-sm shadow-sm">Show Results</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 7: Delete Confirmation Modal -->
+  <div id="confirmDeleteModal" role="dialog" aria-modal="true" aria-labelledby="confirmDeleteTitle" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-5 space-y-4 animate-fade-up">
+      <div class="flex items-start justify-between gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+          <i data-lucide="trash-2" class="w-5 h-5"></i>
+        </div>
+        <div class="flex-1 min-w-0">
+          <h2 id="confirmDeleteTitle" class="font-display text-base font-bold text-slate-900">Delete this listing?</h2>
+          <p class="text-xs text-slate-500 mt-1">
+            "<span id="confirmDeleteListingName" class="font-semibold text-slate-700"></span>" and its active chats will be permanently removed.
+          </p>
+        </div>
+        <button id="closeConfirmDeleteBtn" type="button" class="p-1 rounded-full hover:bg-slate-100 text-slate-400" aria-label="Close confirmation">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button id="cancelDeleteBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100 transition">Cancel</button>
+        <button id="confirmDeleteBtn" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-sm transition">Delete Listing</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Sticky Bottom Navigation Bar -->
+  <nav id="mobileBottomNav" aria-label="Mobile navigation" class="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 pb-safe">
+    <div class="grid grid-cols-5 items-center h-16 px-1">
+      <button id="bnavHomeBtn" type="button" class="flex flex-col items-center justify-center gap-0.5 text-orange-600 font-semibold py-1">
+        <i data-lucide="home" class="w-5 h-5"></i>
+        <span class="text-[10px]">Home</span>
+      </button>
+
+      <button id="bnavChatsBtn" type="button" class="relative flex flex-col items-center justify-center gap-0.5 text-slate-500 font-medium py-1">
+        <div class="relative">
+          <i data-lucide="message-circle" class="w-5 h-5"></i>
+          <span id="bnavChatBadge" class="hidden absolute -top-1.5 -right-2 bg-orange-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full leading-none">0</span>
+        </div>
+        <span class="text-[10px]">Chats</span>
+      </button>
+
+      <button id="bnavSellBtn" type="button" class="flex flex-col items-center justify-center -mt-4" aria-label="Sell DJ Gear">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-orange-500 to-orange-700 text-white shadow-lg flex items-center justify-center active:scale-95 transition border-2 border-white">
+          <i data-lucide="plus" class="w-6 h-6"></i>
+        </div>
+        <span class="text-[10px] font-bold text-orange-700 mt-0.5">Sell</span>
+      </button>
+
+      <button id="bnavSavedBtn" type="button" class="relative flex flex-col items-center justify-center gap-0.5 text-slate-500 font-medium py-1">
+        <div class="relative">
+          <i data-lucide="heart" class="w-5 h-5"></i>
+          <span id="bnavSavedBadge" class="hidden absolute -top-1.5 -right-2 bg-rose-500 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full leading-none">0</span>
+        </div>
+        <span class="text-[10px]">Saved</span>
+      </button>
+
+      <button id="bnavMyAdsBtn" type="button" class="flex flex-col items-center justify-center gap-0.5 text-slate-500 font-medium py-1">
+        <i data-lucide="tag" class="w-5 h-5"></i>
+        <span class="text-[10px]">My Ads</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Toast Notification -->
+  <div id="toast" role="status" aria-live="polite" class="hidden fixed bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-[60] bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 max-w-[92vw]">
+    <i id="toastIcon" data-lucide="info" class="w-4 h-4 shrink-0"></i>
+    <span id="toastText" class="truncate"></span>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

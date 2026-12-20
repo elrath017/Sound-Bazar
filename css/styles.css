@@ -1,0 +1,130 @@
+/* =========================================================================
+   SOUNDBAZAAR INDIA — DESIGN SYSTEM & CUSTOM STYLES
+   ========================================================================= */
+
+:root {
+  --sb-brand: #ea580c;
+  --sb-brand-dark: #c2410c;
+  --sb-brand-soft: #fff7ed;
+  --sb-ink: #0f172a;
+  --sb-muted: #64748b;
+  --sb-surface: #ffffff;
+  --sb-canvas: #f8fafc;
+  --sb-border: #e2e8f0;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background-color: var(--sb-canvas);
+  color: var(--sb-ink);
+  overflow-x: hidden;
+}
+
+body.modal-open {
+  overflow: hidden;
+}
+
+.font-display {
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+}
+
+/* Touch & interaction ergonomics */
+button,
+a,
+select,
+input,
+textarea {
+  touch-action: manipulation;
+}
+
+/* Accessible focus outlines */
+:is(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--sb-brand);
+  outline-offset: 2px;
+}
+
+/* Scrollbar helpers */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Safe area padding for notched phones */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Line clamp helper */
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Subtle bottom gradient over card images for readable seller pills */
+.card-img-scrim {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 45%;
+  background: linear-gradient(to top, rgba(15, 23, 42, 0.55), transparent);
+  pointer-events: none;
+}
+
+/* Hero visual pattern */
+.hero-surface {
+  background:
+    radial-gradient(640px 260px at 88% 12%, rgba(249, 115, 22, 0.28), transparent 65%),
+    radial-gradient(480px 220px at 12% 100%, rgba(245, 158, 11, 0.16), transparent 70%),
+    linear-gradient(135deg, #0f172a 0%, #1e293b 58%, #111827 100%);
+}
+
+/* Subtle grid texture for hero */
+.hero-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Modal & toast animations */
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeSlideUp 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Custom select caret polish */
+select {
+  cursor: pointer;
+}
+
+/* Motion accessibility */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
