@@ -20,7 +20,10 @@ import {
 export function renderHeaderBadges() {
   const locLabel = document.getElementById('headerLocationLabel');
   if (locLabel) {
-    locLabel.textContent = `${state.buyerLocation.city}, ${state.buyerLocation.state}`;
+    const isNarrow = window.innerWidth < 640;
+    locLabel.textContent = isNarrow
+      ? state.buyerLocation.city
+      : `${state.buyerLocation.city}, ${state.buyerLocation.state}`;
   }
 
   const savedBadge = document.getElementById('savedCountBadge');
@@ -127,7 +130,7 @@ export function renderLocationScopes() {
   document.querySelectorAll('.scope-btn').forEach(btn => {
     const active = btn.dataset.scope === state.locationScope;
     btn.setAttribute('aria-pressed', String(active));
-    btn.className = `scope-btn shrink-0 px-2.5 py-1.5 sm:py-1 rounded-lg text-xs font-semibold transition ${
+    btn.className = `scope-btn px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-lg text-[11px] sm:text-xs font-semibold transition text-center whitespace-nowrap ${
       active ? 'bg-white text-orange-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'
     }`;
   });
@@ -158,41 +161,42 @@ function createCardHTML(item) {
       <div class="relative aspect-[4/3] bg-slate-100 overflow-hidden">
         <img src="${safeImg}" alt="${safeTitle}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-300" />
         <div class="card-img-scrim"></div>
-        <span class="absolute top-2.5 left-2.5 text-[10px] sm:text-[11px] font-semibold px-2.5 py-0.5 rounded-full shadow-sm backdrop-blur-sm max-w-[75%] truncate ${badge.classes}">
-          ${escapeHtml(badge.label)}
+        <span class="absolute top-2 left-2 sm:top-2.5 sm:left-2.5 text-[9.5px] sm:text-[11px] font-semibold px-2 sm:px-2.5 py-0.5 rounded-full shadow-sm backdrop-blur-sm max-w-[calc(100%-3rem)] truncate ${badge.classes}">
+          <span class="sm:hidden">${escapeHtml(safeCity)}</span>
+          <span class="hidden sm:inline">${escapeHtml(badge.label)}</span>
         </span>
-        <button type="button" class="card-save-btn absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/95 hover:bg-white shadow-sm flex items-center justify-center transition active:scale-95 ${
+        <button type="button" class="card-save-btn absolute top-2 right-2 sm:top-2.5 sm:right-2.5 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/95 hover:bg-white shadow-sm flex items-center justify-center transition active:scale-95 ${
           isSaved ? 'text-rose-600' : 'text-slate-500 hover:text-rose-500'
         }" data-id="${safeId}" aria-label="${isSaved ? 'Remove from Saved' : 'Save listing'}" aria-pressed="${isSaved}" title="${
           isSaved ? 'Remove from Saved' : 'Save listing'
         }">
-          <i data-lucide="heart" class="w-4 h-4 ${isSaved ? 'fill-current' : ''}"></i>
+          <i data-lucide="heart" class="w-3.5 h-3.5 sm:w-4 sm:h-4 ${isSaved ? 'fill-current' : ''}"></i>
         </button>
-        <div class="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between gap-1.5 pointer-events-none">
+        <div class="absolute bottom-2 left-2 right-2 sm:bottom-2.5 sm:left-2.5 sm:right-2.5 flex items-center justify-between gap-1 pointer-events-none">
           ${
             item.isUserAd
-              ? `<span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-orange-600 text-white shadow-sm">Your Ad</span>`
-              : `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-900/70 text-white backdrop-blur-sm inline-flex items-center gap-1 truncate max-w-[75%]">
+              ? `<span class="text-[9.5px] sm:text-[10px] font-bold uppercase tracking-wider px-1.5 sm:px-2 py-0.5 rounded-md bg-orange-600 text-white shadow-sm">Your Ad</span>`
+              : `<span class="hidden sm:inline-flex text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-900/70 text-white backdrop-blur-sm items-center gap-1 truncate max-w-[75%]">
                    <i data-lucide="badge-check" class="w-3 h-3 text-emerald-400 shrink-0"></i>
                    <span class="truncate">${safeSeller}</span>
                  </span>`
           }
           ${
             item.negotiable
-              ? `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-emerald-50/95 text-emerald-800 border border-emerald-200/70 shrink-0">Neg.</span>`
+              ? `<span class="ml-auto text-[9.5px] sm:text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-emerald-50/95 text-emerald-800 border border-emerald-200/70 shrink-0">Neg.</span>`
               : ''
           }
         </div>
       </div>
 
-      <div class="p-2.5 sm:p-3.5 flex-1 flex flex-col justify-between gap-2.5">
+      <div class="p-2.5 sm:p-3.5 flex-1 flex flex-col justify-between gap-2 sm:gap-2.5">
         <div>
-          <div class="flex items-center justify-between gap-1.5">
-            <div class="text-sm sm:text-lg font-extrabold font-display tracking-tight text-slate-900 truncate">${formatINR(item.price)}</div>
-            <span class="text-[10px] sm:text-[11px] font-semibold px-1.5 sm:px-2 py-0.5 rounded-md border shrink-0 ${condClasses}">${safeCondition}</span>
+          <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-1">
+            <div class="text-[15px] sm:text-lg font-extrabold font-display tracking-tight text-slate-900 leading-tight">${formatINR(item.price)}</div>
+            <span class="text-[9.5px] sm:text-[11px] font-semibold px-1.5 sm:px-2 py-0.5 rounded-md border shrink-0 ${condClasses}">${safeCondition}</span>
           </div>
-          <h3 class="font-semibold text-xs sm:text-sm text-slate-900 mt-1.5 line-clamp-2 group-hover:text-orange-700 transition leading-snug">${safeTitle}</h3>
-          <div class="text-[11px] sm:text-xs text-slate-500 mt-1 flex items-center gap-1 truncate">
+          <h3 class="font-semibold text-[12px] sm:text-sm text-slate-900 mt-1 sm:mt-1.5 line-clamp-2 group-hover:text-orange-700 transition leading-snug">${safeTitle}</h3>
+          <div class="text-[10.5px] sm:text-xs text-slate-500 mt-1 flex items-center gap-1 truncate">
             <span class="font-medium text-slate-600 truncate">${safeBrand}</span>
             <span aria-hidden="true">•</span>
             <span class="truncate">${safePower}</span>
@@ -209,13 +213,14 @@ function createCardHTML(item) {
           </div>
 
           <div class="grid grid-cols-2 gap-1.5">
-            <button type="button" class="card-chat-btn py-2 sm:py-1.5 px-1.5 sm:px-2.5 rounded-lg bg-orange-50 hover:bg-orange-100 text-orange-700 font-semibold text-[11px] sm:text-xs flex items-center justify-center gap-1 transition" data-id="${safeId}">
+            <button type="button" class="card-chat-btn py-2 sm:py-1.5 px-1.5 sm:px-2.5 rounded-lg bg-orange-50 hover:bg-orange-100 text-orange-700 font-semibold text-[11px] sm:text-xs flex items-center justify-center gap-1 transition whitespace-nowrap" data-id="${safeId}">
               <i data-lucide="message-circle" class="w-3.5 h-3.5 shrink-0"></i>
               <span>Chat</span>
             </button>
-            <a href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer" class="card-wa-btn py-2 sm:py-1.5 px-1.5 sm:px-2.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold text-[11px] sm:text-xs flex items-center justify-center gap-1 transition">
+            <a href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer" class="card-wa-btn py-2 sm:py-1.5 px-1.5 sm:px-2.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold text-[11px] sm:text-xs flex items-center justify-center gap-1 transition whitespace-nowrap" aria-label="Chat on WhatsApp">
               <i data-lucide="phone-forwarded" class="w-3.5 h-3.5 shrink-0"></i>
-              <span class="truncate">WhatsApp</span>
+              <span class="sm:hidden">WA</span>
+              <span class="hidden sm:inline">WhatsApp</span>
             </a>
           </div>
 

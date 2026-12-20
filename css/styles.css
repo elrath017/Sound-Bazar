@@ -58,6 +58,24 @@ textarea {
   scrollbar-width: none;
 }
 
+/* Native-style mobile bottom-sheet handle bar */
+.sheet-handle {
+  width: 2.5rem;
+  height: 0.25rem;
+  border-radius: 9999px;
+  background-color: #cbd5e1;
+  margin: 0.5rem auto 0;
+}
+
+/* Prevent iOS Safari auto-zoom on form controls & improve touch comfort */
+@media (max-width: 639px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
 /* Safe area padding for notched phones */
 .pb-safe {
   padding-bottom: env(safe-area-inset-bottom, 0px);

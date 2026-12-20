@@ -568,6 +568,18 @@ function init() {
     hideModal('mobileFilterModal');
   });
 
+  // Keep header location format & chat pane layout synced on resize/orientation change
+  window.addEventListener(
+    'resize',
+    debounce(() => {
+      renderHeaderBadges();
+      const chatModal = document.getElementById('chatModal');
+      if (chatModal && !chatModal.classList.contains('hidden')) {
+        renderChatUI();
+      }
+    }, 150)
+  );
+
   renderAll();
 
   // Open shared listing directly if URL contains ?listing=<id>

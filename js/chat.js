@@ -99,6 +99,10 @@ export function renderChatUI() {
       sidebar.classList.add('hidden');
       mainPane.classList.remove('hidden');
       mainPane.classList.add('flex');
+    } else {
+      sidebar.classList.remove('hidden');
+      mainPane.classList.remove('hidden');
+      mainPane.classList.add('flex');
     }
     thumb.src = sanitizeImageSrc(activeItem.image);
     thumb.classList.remove('hidden');
@@ -138,6 +142,11 @@ export function renderChatUI() {
       .join('');
     msgsArea.scrollTop = msgsArea.scrollHeight;
   } else {
+    if (window.innerWidth < 640) {
+      sidebar.classList.remove('hidden');
+      mainPane.classList.add('hidden');
+      mainPane.classList.remove('flex');
+    }
     thumb.classList.add('hidden');
     waJump.classList.add('hidden');
     waJump.classList.remove('inline-flex');
