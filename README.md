@@ -72,17 +72,6 @@ Handles real-world typos and DJ slang using weighted keyboard edit distance, pho
 4. **Publish:** Click **Post Listing Free** — your ad publishes live to Firestore for all buyers with a **Your Ad** badge.
 5. **Manage listings & replies:** Open **My Ads** to click **Edit**, **Delete** (with confirmation), or **Inbox** to read buyer chats on your listing.
 
-### Demo & Live Cloud Persistence
-SoundBazaar India is connected to **Firebase** (`soundbazaar-in-2026`, `asia-south1` Mumbai):
-- **Accounts:** Real Email/Password & Google Sign-In via **Firebase Authentication**.
-- **Listings & Photos:** User-posted ads (with auto-compressed JPEG photos) are stored in **Cloud Firestore** (`listings` collection) and sync live across all devices. The 12 starter showcase items remain seeded in `js/data.js`.
-- **Saved Watchlist & Profile:** Synced to `users/{uid}` in Firestore when signed in (with `localStorage` fallback for signed-out guests).
-- **In-App Chats:** Buyer–seller conversations on user-posted listings sync in real time via Firestore (`chats/{chatId}/messages`). Starter showcase listings keep instant contextual demo auto-replies.
-
-> **Local Firebase config:** Copy `js/firebase-env.example.js` to `js/firebase-env.js` and fill in your Firebase Web App values. `js/firebase-env.js` is gitignored so API keys are never committed to Git. On Firebase Hosting, config loads automatically from `/__/firebase/init.json`.
->
-> **When deploying to a live URL** (Netlify, Vercel, or GitHub Pages): add your hosted domain (for example `your-site.netlify.app` or `yourusername.github.io`, without `https://`) under **Firebase Console → Authentication → Settings → Authorized domains** so Google Sign-In works there.
-
 ---
 
 ## Project Structure
@@ -138,6 +127,8 @@ Open: http://localhost:8000
 
 ## Host for Free
 
-- **Netlify Drop:** Drag the project folder onto https://app.netlify.com/drop for an instant HTTPS URL (`netlify.toml` is preconfigured).
-- **Vercel:** Run `npx vercel --prod` or import the GitHub repo at https://vercel.com/new (`vercel.json` is preconfigured).
-- **GitHub Pages:** Push to GitHub, then open **Settings → Pages → Deploy from a branch** → select `main` and `/ (root)`.
+- **Firebase Hosting *(Recommended — Zero Watermark)*:** Already deployed at https://soundbazaar-in-2026.web.app. Auto-loads Firebase config from `/__/firebase/init.json` (no API keys in Git, no env vars needed). To redeploy:
+  ```bash
+  npx -y firebase-tools@latest deploy --only hosting
+  ```
+- **Netlify / Vercel / GitHub Pages:** `netlify.toml` and `vercel.json` remain preconfigured if you prefer another host. *(Note: Netlify's free tier displays a "Powered by Netlify" badge.)*

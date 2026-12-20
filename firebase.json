@@ -1,4 +1,55 @@
 {
+  "hosting": {
+    "public": ".",
+    "cleanUrls": true,
+    "ignore": [
+      "firebase.json",
+      ".firebaserc",
+      ".gitignore",
+      "firestore.rules",
+      "firestore.indexes.json",
+      "netlify.toml",
+      "vercel.json",
+      "README.md",
+      ".git/**",
+      ".firebase/**",
+      ".netlify/**",
+      ".vercel/**",
+      ".*/**",
+      "**/.*",
+      "**/node_modules/**",
+      "js/firebase-env.js",
+      "js/firebase-env.example.js"
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ],
+    "headers": [
+      {
+        "source": "**",
+        "headers": [
+          { "key": "X-Content-Type-Options", "value": "nosniff" },
+          { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
+          { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+        ]
+      },
+      {
+        "source": "/assets/**",
+        "headers": [
+          { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+        ]
+      },
+      {
+        "source": "/@(css|js)/**",
+        "headers": [
+          { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
+        ]
+      }
+    ]
+  },
   "firestore": {
     "rules": "firestore.rules",
     "indexes": "firestore.indexes.json"
@@ -11,6 +62,7 @@
         "supportEmail": "rahulkrp27@gmail.com",
         "authorizedRedirectUris": [
           "https://soundbazaar-in-2026.firebaseapp.com/__/auth/handler",
+          "https://soundbazaar-in-2026.web.app/__/auth/handler",
           "http://localhost:3000",
           "http://localhost:8000"
         ]

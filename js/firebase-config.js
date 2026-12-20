@@ -20,17 +20,7 @@ async function resolveFirebaseConfig() {
     return window.__FIREBASE_CONFIG__;
   }
 
-  try {
-    const mod = await import('./firebase-env.js?v=4');
-    if (mod?.firebaseConfig?.apiKey && !mod.firebaseConfig.apiKey.startsWith('YOUR_')) {
-      return mod.firebaseConfig;
-    }
-  } catch {
-    // Local firebase-env.js is optional (gitignored)
-  }
-
-  // Only probe Firebase Hosting auto-init on *.web.app / *.firebaseapp.com
-  // so Netlify/Vercel/localhost never waste a round-trip returning HTML 200.
+  // On Firebase Hosting, load automatic reserved config first (no 404 on firebase-env.js)
   const host = typeof window !== 'undefined' ? window.location.hostname : '';
   if (host.endsWith('.web.app') || host.endsWith('.firebaseapp.com')) {
     try {
@@ -40,8 +30,17 @@ async function resolveFirebaseConfig() {
         if (json?.apiKey) return json;
       }
     } catch {
-      // Ignore Hosting init fetch errors
+      // Fallback below
     }
+  }
+
+  try {
+    const mod = await import('./firebase-env.js?v=4');
+    if (mod?.firebaseConfig?.apiKey && !mod.firebaseConfig.apiKey.startsWith('YOUR_')) {
+      return mod.firebaseConfig;
+    }
+  } catch {
+    // Local firebase-env.js is optional (gitignored)
   }
 
   return null;
