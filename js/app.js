@@ -2,10 +2,10 @@
 // SOUNDBAZAAR INDIA — APPLICATION BOOTSTRAP & FIREBASE EVENT WIRING
 // =========================================================================
 
-import { CATEGORY_IMAGES } from './data.js';
-import { rebuildMergedListings, savePersisted, state } from './state.js';
-import { invalidateListingIndex } from './search.js';
-import { renderAll, renderCategoryPills, renderHeaderBadges, renderListings } from './render.js';
+import { CATEGORY_IMAGES } from './data.js?v=4';
+import { rebuildMergedListings, savePersisted, state } from './state.js?v=4';
+import { invalidateListingIndex } from './search.js?v=4';
+import { renderAll, renderCategoryPills, renderHeaderBadges, renderListings } from './render.js?v=4';
 import {
   clearChatListenersOnLogout,
   deleteChatThread,
@@ -13,7 +13,7 @@ import {
   renderChatUI,
   selectChatThread,
   sendBuyerMessage
-} from './chat.js';
+} from './chat.js?v=4';
 import {
   createListingDoc,
   deleteListingDoc,
@@ -29,7 +29,7 @@ import {
   syncSavedIds,
   updateListingDoc,
   updateUserProfileDoc
-} from './firebase-service.js';
+} from './firebase-service.js?v=4';
 import {
   closeTopModal,
   hideModal,
@@ -43,7 +43,7 @@ import {
   shareActiveListing,
   showModal,
   updateDetailSaveIcon
-} from './modals.js';
+} from './modals.js?v=4';
 import {
   compressImageFile,
   copyText,
@@ -52,7 +52,7 @@ import {
   populateStateSelect,
   refreshIcons,
   showToast
-} from './utils.js';
+} from './utils.js?v=4';
 
 let unsubChats = null;
 

@@ -21,7 +21,7 @@ async function resolveFirebaseConfig() {
   }
 
   try {
-    const mod = await import('./firebase-env.js');
+    const mod = await import('./firebase-env.js?v=4');
     if (mod?.firebaseConfig?.apiKey && !mod.firebaseConfig.apiKey.startsWith('YOUR_')) {
       return mod.firebaseConfig;
     }

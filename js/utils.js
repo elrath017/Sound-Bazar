@@ -2,7 +2,7 @@
 // HELPERS & SECURITY UTILITIES
 // =========================================================================
 
-import { INDIA_LOCATIONS } from './data.js';
+import { INDIA_LOCATIONS } from './data.js?v=4';
 
 const inrFormatter = new Intl.NumberFormat('en-IN');
 

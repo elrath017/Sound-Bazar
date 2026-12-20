@@ -2,8 +2,8 @@
 // ACCESSIBLE MODAL MANAGER (Escape Key, Body Scroll Lock, Focus Restore)
 // =========================================================================
 
-import { QUICK_CITIES } from './data.js';
-import { getTotalChatCount, state } from './state.js';
+import { QUICK_CITIES } from './data.js?v=4';
+import { getTotalChatCount, state } from './state.js?v=4';
 import {
   buildWhatsAppUrl,
   copyText,
@@ -17,7 +17,7 @@ import {
   populateStateSelect,
   refreshIcons,
   sanitizeImageSrc
-} from './utils.js';
+} from './utils.js?v=4';
 
 const openStack = [];
 const lastFocusedMap = new Map();

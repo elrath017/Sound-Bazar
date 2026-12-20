@@ -2,7 +2,7 @@
 // FIREBASE SERVICE LAYER — Non-Blocking Auth, Real-Time Listings & Chats
 // =========================================================================
 
-import { auth, db, ensureFirebase, googleProvider, isFirebaseConfigured, sdk } from './firebase-config.js';
+import { auth, db, ensureFirebase, googleProvider, isFirebaseConfigured, sdk } from './firebase-config.js?v=4';
 
 export const ALLOWED_AUTH_ERRORS = {
   'auth/invalid-email': 'Please enter a valid email address.',

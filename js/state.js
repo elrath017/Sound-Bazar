@@ -2,8 +2,8 @@
 // STATE MANAGEMENT (Firebase Real-Time + Local Guest Fallback)
 // =========================================================================
 
-import { SEED_LISTINGS, STORAGE_KEY } from './data.js';
-import { showToast } from './utils.js';
+import { SEED_LISTINGS, STORAGE_KEY } from './data.js?v=4';
+import { showToast } from './utils.js?v=4';
 
 function loadPersisted() {
   try {

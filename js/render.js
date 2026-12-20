@@ -2,9 +2,9 @@
 // RENDERING (XSS-Safe Template Rendering)
 // =========================================================================
 
-import { CATEGORIES, CATEGORY_ICONS, INDIA_LOCATIONS } from './data.js';
-import { getTotalChatCount, state } from './state.js';
-import { getFilteredListings } from './search.js';
+import { CATEGORIES, CATEGORY_ICONS, INDIA_LOCATIONS } from './data.js?v=4';
+import { getTotalChatCount, state } from './state.js?v=4';
+import { getFilteredListings } from './search.js?v=4';
 import {
   buildWhatsAppUrl,
   escapeHtml,
@@ -15,7 +15,7 @@ import {
   getProximityTier,
   refreshIcons,
   sanitizeImageSrc
-} from './utils.js';
+} from './utils.js?v=4';
 
 export function renderHeaderBadges() {
   const locLabel = document.getElementById('headerLocationLabel');
@@ -140,7 +140,7 @@ export function renderLocationScopes() {
   }
 }
 
-function createCardHTML(item) {
+function createCardHTML(item, index = 0) {
   const badge = getProximityBadgeMeta(item, state.buyerLocation);
   const isSaved = state.savedIds.has(item.id);
   const waUrl = buildWhatsAppUrl(item);
@@ -159,7 +159,7 @@ function createCardHTML(item) {
   return `
     <article class="listing-card group bg-white rounded-2xl border border-slate-200/90 hover:border-orange-300 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 overflow-hidden flex flex-col cursor-pointer" data-id="${safeId}" tabindex="0" role="button" aria-label="View ${safeTitle}, ${formatINR(item.price)}">
       <div class="relative aspect-[4/3] bg-slate-100 overflow-hidden">
-        <img src="${safeImg}" alt="${safeTitle}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-300" />
+        <img src="${safeImg}" alt="${safeTitle}" loading="${index < 4 ? 'eager' : 'lazy'}" decoding="async" class="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-300" />
         <div class="card-img-scrim"></div>
         <span class="absolute top-2 left-2 sm:top-2.5 sm:left-2.5 text-[9.5px] sm:text-[11px] font-semibold px-2 sm:px-2.5 py-0.5 rounded-full shadow-sm backdrop-blur-sm max-w-[calc(100%-3rem)] truncate ${badge.classes}">
           <span class="sm:hidden">${escapeHtml(safeCity)}</span>
@@ -387,7 +387,7 @@ export function renderListings() {
             <span class="text-[11px] font-semibold text-slate-600 bg-slate-200/75 px-2.5 py-0.5 rounded-full">${escapeHtml(sec.badge)}</span>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
-            ${sec.items.map(createCardHTML).join('')}
+            ${sec.items.map((item, idx) => createCardHTML(item, idx)).join('')}
           </div>
         </section>
       `
@@ -396,7 +396,7 @@ export function renderListings() {
   } else {
     container.innerHTML = `
       <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
-        ${items.map(createCardHTML).join('')}
+        ${items.map((item, idx) => createCardHTML(item, idx)).join('')}
       </div>
     `;
   }

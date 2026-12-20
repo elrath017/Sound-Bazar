@@ -2,13 +2,13 @@
 // HYBRID CHAT ENGINE — Real-Time Firestore Chats + Demo Seed Listing Chats
 // =========================================================================
 
-import { state, savePersisted } from './state.js';
+import { state, savePersisted } from './state.js?v=4';
 import {
   deleteRemoteChatThread,
   ensureRemoteChatThread,
   sendRemoteMessage,
   subscribeChatMessages
-} from './firebase-service.js';
+} from './firebase-service.js?v=4';
 import {
   buildWhatsAppUrl,
   escapeHtml,
@@ -16,8 +16,8 @@ import {
   refreshIcons,
   sanitizeImageSrc,
   showToast
-} from './utils.js';
-import { renderHeaderBadges } from './render.js';
+} from './utils.js?v=4';
+import { renderHeaderBadges } from './render.js?v=4';
 
 let unsubMessages = null;
 

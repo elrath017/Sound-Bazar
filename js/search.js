@@ -2,8 +2,8 @@
 // ADVANCED FUZZY SEARCH ENGINE (Cached Index, Keyboard, Phonetic, Skeleton)
 // =========================================================================
 
-import { state } from './state.js';
-import { getProximityTier } from './utils.js';
+import { state } from './state.js?v=4';
+import { getProximityTier } from './utils.js?v=4';
 
 const DJ_SYNONYMS = {
   spkr: ['speaker', 'speakers', 'top'],
