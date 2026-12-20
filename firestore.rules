@@ -1,0 +1,368 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model — SoundBazaar India (Standard Edition)
+// ===============================================================
+//
+// Database: (default)
+//
+// Collection: users/{uid}
+// Document ID: Firebase Auth UID
+// Access: Strictly private to the authenticated owner (contains PII)
+// Fields:
+//   - name: string (optional, 0..80 chars) - display name
+//   - phone: string (optional, empty or 10 digits) - Indian mobile number
+//   - email: string (optional, 0..120 chars, empty or valid email) - email address
+//   - city: string (optional, 0..60 chars) - user city
+//   - state: string (optional, 0..60 chars) - user state
+//   - savedIds: list (optional, <= 200 items, strings <= 120 chars) - saved listing IDs
+//   - updatedAt: timestamp | int (optional) - last profile/watchlist update
+//
+// Collection: listings/{listingId}
+// Document ID: Firestore auto-generated ID
+// Access: Public read (marketplace catalog; seller phone is intentionally public);
+//         authenticated create; owner-only update/delete
+// Fields:
+//   - ownerId: string (required, immutable, == auth.uid on create) - seller UID
+//   - title: string (required, 1..120 chars) - listing headline
+//   - category: string (required, enum of 6 DJ gear categories) - gear category
+//   - brand: string (required, 1..60 chars) - equipment brand
+//   - power: string (required, 0..60 chars) - wattage/specs label
+//   - condition: string (required, enum: Like New | Good | Fair | Needs Repair)
+//   - price: number (required, 500..50000000) - asking price in INR
+//   - negotiable: bool (required) - whether price is negotiable
+//   - state: string (required, 1..60 chars) - Indian state
+//   - city: string (required, 1..60 chars) - city
+//   - area: string (required, 1..80 chars) - locality/area
+//   - sellerName: string (required, 1..80 chars) - seller display name
+//   - phone: string (required, 10 digits ^[0-9]{10}$) - public seller contact
+//   - description: string (required, 1..1000 chars) - item description
+//   - image: string (required, <= 450000 chars; empty, assets/, https://, or base64 image data URL)
+//   - postedAt: number (required, > 0) - client epoch ms used for ordering
+//   - createdAt: timestamp (optional, immutable) - server creation timestamp
+//   - updatedAt: timestamp (optional) - server update timestamp
+//
+// Collection: chats/{chatId}
+// Document ID: "{listingId}__{buyerUid}"
+// Access: Strictly private to the 2 authenticated participants
+// Fields:
+//   - listingId: string (required, immutable, 1..120 chars)
+//   - listingTitle: string (required, 1..120 chars)
+//   - listingPrice: number (required, 0..50000000)
+//   - listingImage: string (optional, <= 450000 chars; valid image src or empty)
+//   - listingCity: string (optional, 0..60 chars)
+//   - sellerPhone: string (optional, <= 15 chars; empty or 10 digits)
+//   - sellerName: string (optional, 0..80 chars)
+//   - buyerUid: string (required, immutable, == auth.uid on create)
+//   - buyerName: string (optional, 0..80 chars)
+//   - sellerUid: string (required, immutable, 1..128 chars, != buyerUid)
+//   - participants: list (required, immutable, exactly 2 distinct UID strings: buyerUid & sellerUid)
+//   - lastMessage: string (required, 0..500 chars)
+//   - lastMessageAt: number (required, > 0) - client epoch ms used for ordering
+//   - createdAt: timestamp (optional, immutable) - server creation timestamp
+//
+// Subcollection: chats/{chatId}/messages/{messageId}
+// Document ID: Firestore auto-generated ID
+// Access: Read/delete by authenticated parent chat participants;
+//         create by participant matching senderUid & senderRole; immutable (no update)
+// Fields:
+//   - senderUid: string (required, == auth.uid on create, 1..128 chars)
+//   - senderRole: string (required, 'buyer' | 'seller', matching parent chat buyerUid/sellerUid)
+//   - text: string (required, 1..500 chars)
+//   - offerAmount: number | null (optional, if non-null: 500..50000000)
+//   - createdAt: number (required, > 0) - client epoch ms used for ordering
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function hasOnlyAllowedFields(data, allowedKeys) {
+      return data.keys().hasOnly(allowedKeys);
+    }
+
+    function hasRequiredFields(data, requiredKeys) {
+      return data.keys().hasAll(requiredKeys);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidString(value, minLen, maxLen) {
+      return value is string && value.size() >= minLen && value.size() <= maxLen;
+    }
+
+    function isValidOptionalString(data, field, minLen, maxLen) {
+      return !(field in data) || isValidString(data[field], minLen, maxLen);
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+             email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidIndianPhone(phone) {
+      return phone is string && phone.matches("^[0-9]{10}$");
+    }
+
+    function isValidOptionalIndianPhone(data, field) {
+      return !(field in data) ||
+             (data[field] is string &&
+              data[field].size() <= 15 &&
+              (data[field] == '' || data[field].matches("^[0-9]{10}$")));
+    }
+
+    function isValidImage(img) {
+      return img is string &&
+             img.size() <= 450000 &&
+             (img == '' ||
+              img.matches("^assets/.*") ||
+              img.matches("^https://.*") ||
+              img.matches("^data:image/(jpeg|jpg|png|webp|gif);base64,.*"));
+    }
+
+    function isValidList(list, maxSize) {
+      return list is list && list.size() <= maxSize;
+    }
+
+    function isValidSavedIds(list) {
+      return isValidList(list, 200) &&
+             (list.size() == 0 || (list[0] is string && list[0].size() > 0 && list[0].size() <= 120));
+    }
+
+    function isValidPriceRange(value, minPrice, maxPrice) {
+      return value is number && value >= minPrice && value <= maxPrice;
+    }
+
+    // Parent chat lookup helpers (shared across subcollection rules)
+    function parentChatExists(chatId) {
+      return exists(/databases/$(database)/documents/chats/$(chatId));
+    }
+
+    function getParentChat(chatId) {
+      return get(/databases/$(database)/documents/chats/$(chatId)).data;
+    }
+
+    function isChatParticipant(chatId) {
+      return isAuthenticated() &&
+             parentChatExists(chatId) &&
+             request.auth.uid in getParentChat(chatId).participants;
+    }
+
+    // ===============================================================
+    // Domain Validators (invoked on BOTH create and update)
+    // ===============================================================
+
+    function isValidUser(data) {
+      return hasOnlyAllowedFields(data, [
+               'name', 'phone', 'email', 'city', 'state', 'savedIds', 'updatedAt'
+             ]) &&
+             isValidOptionalString(data, 'name', 0, 80) &&
+             isValidOptionalIndianPhone(data, 'phone') &&
+             (!('email' in data) ||
+              (data.email is string && data.email.size() <= 120 &&
+               (data.email == '' || isValidEmail(data.email)))) &&
+             isValidOptionalString(data, 'city', 0, 60) &&
+             isValidOptionalString(data, 'state', 0, 60) &&
+             (!('savedIds' in data) || isValidSavedIds(data.savedIds)) &&
+             (!('updatedAt' in data) || data.updatedAt is timestamp || data.updatedAt is int);
+    }
+
+    function isValidListingCategory(category) {
+      return category in [
+        'Top Speakers',
+        'Bass / Subwoofers',
+        'Amplifiers',
+        'Mixers & Controllers',
+        'Full DJ Setup',
+        'Lighting & Truss'
+      ];
+    }
+
+    function isValidListingCondition(condition) {
+      return condition in ['Like New', 'Good', 'Fair', 'Needs Repair'];
+    }
+
+    function isValidListing(data) {
+      return hasOnlyAllowedFields(data, [
+               'ownerId', 'title', 'category', 'brand', 'power', 'condition',
+               'price', 'negotiable', 'state', 'city', 'area', 'sellerName',
+               'phone', 'description', 'image', 'postedAt', 'createdAt', 'updatedAt'
+             ]) &&
+             hasRequiredFields(data, [
+               'ownerId', 'title', 'category', 'brand', 'power', 'condition',
+               'price', 'negotiable', 'state', 'city', 'area', 'sellerName',
+               'phone', 'description', 'image', 'postedAt'
+             ]) &&
+             isValidString(data.ownerId, 1, 128) &&
+             isValidString(data.title, 1, 120) &&
+             isValidListingCategory(data.category) &&
+             isValidString(data.brand, 1, 60) &&
+             isValidString(data.power, 0, 60) &&
+             isValidListingCondition(data.condition) &&
+             isValidPriceRange(data.price, 500, 50000000) &&
+             data.negotiable is bool &&
+             isValidString(data.state, 1, 60) &&
+             isValidString(data.city, 1, 60) &&
+             isValidString(data.area, 1, 80) &&
+             isValidString(data.sellerName, 1, 80) &&
+             isValidIndianPhone(data.phone) &&
+             isValidString(data.description, 1, 1000) &&
+             isValidImage(data.image) &&
+             data.postedAt is number && data.postedAt > 0 &&
+             (!('createdAt' in data) || data.createdAt is timestamp) &&
+             (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidChatParticipants(data) {
+      return isValidString(data.buyerUid, 1, 128) &&
+             isValidString(data.sellerUid, 1, 128) &&
+             data.buyerUid != data.sellerUid &&
+             data.participants is list &&
+             data.participants.size() == 2 &&
+             data.participants[0] is string &&
+             data.participants[1] is string &&
+             data.participants[0] != data.participants[1] &&
+             data.buyerUid in data.participants &&
+             data.sellerUid in data.participants;
+    }
+
+    function isValidChat(data) {
+      return hasOnlyAllowedFields(data, [
+               'listingId', 'listingTitle', 'listingPrice', 'listingImage',
+               'listingCity', 'sellerPhone', 'sellerName', 'buyerUid',
+               'buyerName', 'sellerUid', 'participants', 'lastMessage',
+               'lastMessageAt', 'createdAt'
+             ]) &&
+             hasRequiredFields(data, [
+               'listingId', 'listingTitle', 'listingPrice', 'buyerUid',
+               'sellerUid', 'participants', 'lastMessage', 'lastMessageAt'
+             ]) &&
+             isValidString(data.listingId, 1, 120) &&
+             isValidString(data.listingTitle, 1, 120) &&
+             isValidPriceRange(data.listingPrice, 0, 50000000) &&
+             (!('listingImage' in data) || isValidImage(data.listingImage)) &&
+             isValidOptionalString(data, 'listingCity', 0, 60) &&
+             isValidOptionalIndianPhone(data, 'sellerPhone') &&
+             isValidOptionalString(data, 'sellerName', 0, 80) &&
+             isValidOptionalString(data, 'buyerName', 0, 80) &&
+             isValidChatParticipants(data) &&
+             isValidString(data.lastMessage, 0, 500) &&
+             data.lastMessageAt is number && data.lastMessageAt > 0 &&
+             (!('createdAt' in data) || data.createdAt is timestamp);
+    }
+
+    function isValidMessage(data) {
+      return hasOnlyAllowedFields(data, [
+               'senderUid', 'senderRole', 'text', 'offerAmount', 'createdAt'
+             ]) &&
+             hasRequiredFields(data, [
+               'senderUid', 'senderRole', 'text', 'createdAt'
+             ]) &&
+             isValidString(data.senderUid, 1, 128) &&
+             data.senderRole in ['buyer', 'seller'] &&
+             isValidString(data.text, 1, 500) &&
+             (!('offerAmount' in data) ||
+              data.offerAmount == null ||
+              isValidPriceRange(data.offerAmount, 500, 50000000)) &&
+             data.createdAt is number && data.createdAt > 0;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // 1. Private user profiles & saved watchlist (PII: owner-only access)
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid) && isValidUser(request.resource.data);
+      allow update: if isOwner(uid) && isValidUser(request.resource.data);
+      allow delete: if isOwner(uid);
+    }
+
+    // 2. Public DJ gear marketplace catalog
+    match /listings/{listingId} {
+      // Intentionally public so buyers can browse listings without signing in.
+      allow read: if true;
+
+      allow create: if isAuthenticated() &&
+                       request.resource.data.ownerId == request.auth.uid &&
+                       isValidListing(request.resource.data);
+
+      allow update: if isAuthenticated() &&
+                       resource.data.ownerId == request.auth.uid &&
+                       request.resource.data.ownerId == resource.data.ownerId &&
+                       areImmutableFieldsUnchanged(['ownerId', 'createdAt']) &&
+                       isValidListing(request.resource.data);
+
+      allow delete: if isAuthenticated() &&
+                       resource.data.ownerId == request.auth.uid;
+    }
+
+    // 3. Private 1-to-1 buyer-seller chat threads
+    match /chats/{chatId} {
+      // Queries must filter with where('participants', 'array-contains', auth.uid)
+      allow read: if isAuthenticated() &&
+                     request.auth.uid in resource.data.participants;
+
+      allow create: if isAuthenticated() &&
+                       request.resource.data.buyerUid == request.auth.uid &&
+                       request.auth.uid in request.resource.data.participants &&
+                       isValidChat(request.resource.data);
+
+      allow update: if isAuthenticated() &&
+                       request.auth.uid in resource.data.participants &&
+                       areImmutableFieldsUnchanged([
+                         'listingId', 'buyerUid', 'sellerUid', 'participants', 'createdAt'
+                       ]) &&
+                       request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                         'lastMessage', 'lastMessageAt', 'buyerName', 'listingTitle',
+                         'listingPrice', 'listingImage', 'listingCity', 'sellerName',
+                         'sellerPhone'
+                       ]) &&
+                       isValidChat(request.resource.data);
+
+      allow delete: if isAuthenticated() &&
+                       request.auth.uid in resource.data.participants;
+
+      // 4. Immutable messages subcollection (requires existing parent chat)
+      match /messages/{messageId} {
+        allow read: if isChatParticipant(chatId);
+
+        allow create: if isChatParticipant(chatId) &&
+                         request.resource.data.senderUid == request.auth.uid &&
+                         (
+                           (request.resource.data.senderRole == 'buyer' &&
+                            request.auth.uid == getParentChat(chatId).buyerUid) ||
+                           (request.resource.data.senderRole == 'seller' &&
+                            request.auth.uid == getParentChat(chatId).sellerUid)
+                         ) &&
+                         isValidMessage(request.resource.data);
+
+        // Chat messages cannot be edited after sending.
+        allow update: if false;
+
+        // Either participant may delete messages when deleting the chat thread.
+        allow delete: if isChatParticipant(chatId);
+      }
+    }
+
+    // Default deny everything else
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

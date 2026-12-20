@@ -1,17 +1,35 @@
 // =========================================================================
-// SOUNDBAZAAR INDIA — APPLICATION BOOTSTRAP & EVENT WIRING
+// SOUNDBAZAAR INDIA — APPLICATION BOOTSTRAP & FIREBASE EVENT WIRING
 // =========================================================================
 
 import { CATEGORY_IMAGES } from './data.js';
-import { state, savePersisted } from './state.js';
+import { rebuildMergedListings, savePersisted, state } from './state.js';
 import { invalidateListingIndex } from './search.js';
 import { renderAll, renderCategoryPills, renderHeaderBadges, renderListings } from './render.js';
 import {
+  clearChatListenersOnLogout,
   deleteChatThread,
   openChatModal,
   renderChatUI,
+  selectChatThread,
   sendBuyerMessage
 } from './chat.js';
+import {
+  createListingDoc,
+  deleteListingDoc,
+  fetchUserProfile,
+  getFriendlyAuthError,
+  loginWithEmail,
+  loginWithGoogle,
+  logoutUser,
+  signupWithEmail,
+  subscribeAuth,
+  subscribeListings,
+  subscribeUserChats,
+  syncSavedIds,
+  updateListingDoc,
+  updateUserProfileDoc
+} from './firebase-service.js';
 import {
   closeTopModal,
   hideModal,
@@ -35,6 +53,44 @@ import {
   showToast
 } from './utils.js';
 
+let unsubChats = null;
+
+function setAuthError(message = '') {
+  const el = document.getElementById('authErrorMsg');
+  if (!el) return;
+  if (message) {
+    el.textContent = message;
+    el.classList.remove('hidden');
+  } else {
+    el.textContent = '';
+    el.classList.add('hidden');
+  }
+}
+
+function setButtonBusy(btn, busy, busyText) {
+  if (!btn) return;
+  if (busy) {
+    btn.dataset.origText = btn.textContent;
+    btn.textContent = busyText;
+    btn.disabled = true;
+    btn.classList.add('opacity-70', 'cursor-not-allowed');
+  } else {
+    if (btn.dataset.origText) btn.textContent = btn.dataset.origText;
+    btn.disabled = false;
+    btn.classList.remove('opacity-70', 'cursor-not-allowed');
+  }
+}
+
+function requireSignedInForSell(editingId = null) {
+  if (!state.currentUser) {
+    showToast('Please sign in to post or edit listings.');
+    setAuthError('');
+    openAuthModal();
+    return;
+  }
+  openSellModal(editingId);
+}
+
 function resetAllFilters() {
   state.activeView = 'browse';
   state.search = '';
@@ -51,7 +107,7 @@ function resetAllFilters() {
   renderAll();
 }
 
-function toggleSaved(id) {
+async function toggleSaved(id) {
   if (state.savedIds.has(id)) {
     state.savedIds.delete(id);
     showToast('Removed from Saved');
@@ -62,13 +118,29 @@ function toggleSaved(id) {
   savePersisted();
   renderHeaderBadges();
   renderListings();
+
+  if (state.currentUser?.uid) {
+    try {
+      await syncSavedIds(state.currentUser.uid, Array.from(state.savedIds));
+    } catch (err) {
+      console.error('Saved sync failed:', err);
+    }
+  }
 }
 
-function setBuyerLocation(city, stateName) {
+async function setBuyerLocation(city, stateName) {
   state.buyerLocation = { city, state: stateName };
   savePersisted();
   renderAll();
   showToast(`Location set to ${city}, ${stateName}`, 'success');
+
+  if (state.currentUser?.uid) {
+    try {
+      await updateUserProfileDoc(state.currentUser.uid, { city, state: stateName });
+    } catch (err) {
+      console.error('Location profile sync failed:', err);
+    }
+  }
 }
 
 function bindBackdropClose(modalId) {
@@ -79,8 +151,89 @@ function bindBackdropClose(modalId) {
   });
 }
 
+function attachFirebaseListeners() {
+  // 1. Public real-time marketplace listings
+  subscribeListings(
+    remoteItems => {
+      state.remoteListings = remoteItems;
+      rebuildMergedListings();
+      renderAll();
+
+      // Handle shared link once remote listings finish arriving
+      if (!attachFirebaseListeners._sharedHandled) {
+        const params = new URLSearchParams(window.location.search);
+        const sharedId = params.get('listing');
+        if (sharedId && state.listings.some(l => l.id === sharedId)) {
+          attachFirebaseListeners._sharedHandled = true;
+          openDetailModal(sharedId);
+        }
+      }
+    },
+    err => {
+      console.error('Firestore listings listener error:', err);
+      // Still allow browsing local starter listings gracefully
+    }
+  );
+
+  // 2. Real-time Firebase Authentication state
+  subscribeAuth(async user => {
+    state.authReady = true;
+    if (typeof unsubChats === 'function') {
+      unsubChats();
+      unsubChats = null;
+    }
+
+    if (user) {
+      let profile = null;
+      try {
+        profile = await fetchUserProfile(user.uid);
+      } catch (err) {
+        console.error('Profile fetch error:', err);
+      }
+
+      state.currentUser = {
+        uid: user.uid,
+        name: profile?.name || user.displayName || user.email?.split('@')[0] || 'DJ Member',
+        email: profile?.email || user.email || '',
+        phone: profile?.phone || ''
+      };
+
+      // Merge remote saved watchlist & location if present
+      if (Array.isArray(profile?.savedIds)) {
+        profile.savedIds.forEach(id => state.savedIds.add(id));
+        savePersisted();
+      }
+      if (profile?.city && profile?.state) {
+        state.buyerLocation = { city: profile.city, state: profile.state };
+        savePersisted();
+      }
+
+      // Subscribe to live buyer-seller chats for this signed-in user
+      unsubChats = subscribeUserChats(
+        user.uid,
+        threads => {
+          state.remoteChats = threads;
+          renderHeaderBadges();
+          const chatModal = document.getElementById('chatModal');
+          if (chatModal && !chatModal.classList.contains('hidden')) {
+            renderChatUI();
+          }
+        },
+        err => {
+          console.error('Remote chats listener error:', err);
+        }
+      );
+    } else {
+      state.currentUser = null;
+      clearChatListenersOnLogout();
+    }
+
+    rebuildMergedListings();
+    renderAll();
+  });
+}
+
 function init() {
-  // Initial custom state/city filter dropdowns
   const fState = document.getElementById('filterStateSelect');
   const fCity = document.getElementById('filterCitySelect');
   populateStateSelect(fState, state.customState, true);
@@ -97,21 +250,16 @@ function init() {
     renderListings();
   });
 
-  // Global keyboard Escape handler for active modal
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') {
-      closeTopModal();
-    }
+    if (e.key === 'Escape') closeTopModal();
   });
 
-  // Brand Home
   document.getElementById('brandHomeBtn').addEventListener('click', () => {
     state.activeView = 'browse';
     renderAll();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 
-  // Hero CTAs
   const heroBrowse = document.getElementById('heroBrowseBtn');
   if (heroBrowse) {
     heroBrowse.addEventListener('click', () => {
@@ -120,7 +268,7 @@ function init() {
   }
   const heroSell = document.getElementById('heroSellBtn');
   if (heroSell) {
-    heroSell.addEventListener('click', () => openSellModal());
+    heroSell.addEventListener('click', () => requireSignedInForSell());
   }
 
   // Synced, debounced search inputs
@@ -144,7 +292,6 @@ function init() {
     .getElementById('mobileSearchInput')
     .addEventListener('input', e => handleSearchInput(e.target.value));
 
-  // Category pills delegation
   document.getElementById('categoryPills').addEventListener('click', e => {
     const btn = e.target.closest('.cat-pill');
     if (!btn) return;
@@ -153,7 +300,6 @@ function init() {
     renderListings();
   });
 
-  // Location scope segmented buttons
   document.getElementById('locationScopeGroup').addEventListener('click', e => {
     const btn = e.target.closest('.scope-btn');
     if (!btn) return;
@@ -162,7 +308,6 @@ function init() {
     renderAll();
   });
 
-  // Filters & Sort
   document.getElementById('conditionFilter').addEventListener('change', e => {
     state.condition = e.target.value;
     renderListings();
@@ -177,7 +322,6 @@ function init() {
   });
   document.getElementById('resetFiltersBtn').addEventListener('click', resetAllFilters);
 
-  // Header Nav buttons
   document.getElementById('navSavedBtn').addEventListener('click', () => {
     state.activeView = state.activeView === 'saved' ? 'browse' : 'saved';
     renderAll();
@@ -186,11 +330,12 @@ function init() {
     state.activeView = state.activeView === 'myads' ? 'browse' : 'myads';
     renderAll();
   });
-  document.getElementById('navChatsBtn').addEventListener('click', () => openChatModal(null, showModal));
-  document.getElementById('openSellBtn').addEventListener('click', () => openSellModal());
+  document
+    .getElementById('navChatsBtn')
+    .addEventListener('click', () => openChatModal(null, showModal, openAuthModal));
+  document.getElementById('openSellBtn').addEventListener('click', () => requireSignedInForSell());
   document.getElementById('openLocationBtn').addEventListener('click', openLocationModal);
 
-  // Footer quick links (categories & cities)
   document.querySelectorAll('[data-footer-cat]').forEach(btn => {
     btn.addEventListener('click', () => {
       state.activeView = 'browse';
@@ -208,11 +353,11 @@ function init() {
     });
   });
 
-  // Listings Grid Delegation (Detail, Save, Chat, Edit, Delete, Empty CTAs)
+  // Listings Grid Delegation
   const listingsContainer = document.getElementById('listingsContainer');
   listingsContainer.addEventListener('click', e => {
     if (e.target.closest('#emptySellBtn')) {
-      openSellModal();
+      requireSignedInForSell();
       return;
     }
     if (e.target.closest('#emptyResetBtn')) {
@@ -234,13 +379,13 @@ function init() {
     const chatBtn = e.target.closest('.card-chat-btn');
     if (chatBtn) {
       e.stopPropagation();
-      openChatModal(chatBtn.dataset.id, showModal);
+      openChatModal(chatBtn.dataset.id, showModal, openAuthModal);
       return;
     }
     const editBtn = e.target.closest('.card-edit-btn');
     if (editBtn) {
       e.stopPropagation();
-      openSellModal(editBtn.dataset.id);
+      requireSignedInForSell(editBtn.dataset.id);
       return;
     }
     const delBtn = e.target.closest('.card-delete-btn');
@@ -250,9 +395,7 @@ function init() {
       return;
     }
     const card = e.target.closest('.listing-card');
-    if (card) {
-      openDetailModal(card.dataset.id);
-    }
+    if (card) openDetailModal(card.dataset.id);
   });
 
   listingsContainer.addEventListener('keydown', e => {
@@ -277,7 +420,7 @@ function init() {
   document.getElementById('detailChatBtn').addEventListener('click', () => {
     const id = state.activeDetailId;
     hideModal('detailModal');
-    openChatModal(id, showModal);
+    openChatModal(id, showModal, openAuthModal);
   });
   document.getElementById('revealPhoneBtn').addEventListener('click', () => {
     document.getElementById('revealPhoneBtn').classList.add('hidden');
@@ -288,7 +431,7 @@ function init() {
     if (item) copyText(`+91 ${item.phone}`, 'Phone number copied!');
   });
 
-  // Confirm Delete Modal actions
+  // Confirm Delete Modal actions (deletes directly from Firestore!)
   document
     .getElementById('cancelDeleteBtn')
     .addEventListener('click', () => hideModal('confirmDeleteModal'));
@@ -296,17 +439,25 @@ function init() {
     .getElementById('closeConfirmDeleteBtn')
     .addEventListener('click', () => hideModal('confirmDeleteModal'));
   bindBackdropClose('confirmDeleteModal');
-  document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
+  document.getElementById('confirmDeleteBtn').addEventListener('click', async e => {
     const id = state.pendingDeleteId;
     if (!id) return;
-    state.listings = state.listings.filter(l => l.id !== id);
-    state.savedIds.delete(id);
-    delete state.chats[id];
-    if (state.activeChatId === id) state.activeChatId = null;
-    savePersisted();
-    hideModal('confirmDeleteModal');
-    renderAll();
-    showToast('Listing deleted successfully');
+    const btn = e.currentTarget;
+    setButtonBusy(btn, true, 'Deleting...');
+    try {
+      await deleteListingDoc(id);
+      state.savedIds.delete(id);
+      if (state.currentUser?.uid) {
+        syncSavedIds(state.currentUser.uid, Array.from(state.savedIds)).catch(() => {});
+      }
+      hideModal('confirmDeleteModal');
+      showToast('Listing deleted from marketplace');
+    } catch (err) {
+      console.error('Delete listing error:', err);
+      showToast('Could not delete listing. Please try again.', 'error');
+    } finally {
+      setButtonBusy(btn, false);
+    }
   });
 
   // Location Modal actions
@@ -330,7 +481,7 @@ function init() {
     setBuyerLocation(ct, st);
   });
 
-  // Sell / Edit Modal actions
+  // Sell / Edit Modal actions (writes directly to Firestore!)
   document.getElementById('closeSellBtn').addEventListener('click', () => hideModal('sellModal'));
   document.getElementById('cancelSellBtn').addEventListener('click', () => hideModal('sellModal'));
   bindBackdropClose('sellModal');
@@ -352,8 +503,14 @@ function init() {
       showToast(err.message || 'Could not attach image', 'error');
     }
   });
-  document.getElementById('sellForm').addEventListener('submit', e => {
+  document.getElementById('sellForm').addEventListener('submit', async e => {
     e.preventDefault();
+    if (!state.currentUser?.uid) {
+      hideModal('sellModal');
+      openAuthModal();
+      return;
+    }
+
     const category = document.getElementById('sellCategory').value;
     const phoneDigits = document.getElementById('sellPhone').value.replace(/\D/g, '').slice(-10);
     if (phoneDigits.length !== 10) {
@@ -361,6 +518,7 @@ function init() {
       return;
     }
 
+    const submitBtn = document.getElementById('sellSubmitBtn');
     const commonData = {
       title: document.getElementById('sellTitle').value.trim(),
       category,
@@ -377,34 +535,50 @@ function init() {
       description: document.getElementById('sellDesc').value.trim()
     };
 
-    if (state.editingListingId) {
-      const existing = state.listings.find(l => l.id === state.editingListingId && l.isUserAd);
-      if (existing) {
-        Object.assign(existing, commonData, {
-          image: state.uploadedPhotoDataUrl || existing.image || CATEGORY_IMAGES[category]
-        });
-        invalidateListingIndex(existing);
-        savePersisted();
-        hideModal('sellModal');
-        renderAll();
-        showToast('Listing updated successfully!', 'success');
-        return;
+    setButtonBusy(submitBtn, true, state.editingListingId ? 'Saving...' : 'Publishing...');
+    try {
+      if (state.editingListingId) {
+        const existing = state.listings.find(l => l.id === state.editingListingId && l.isUserAd);
+        if (existing) {
+          await updateListingDoc(
+            existing.id,
+            {
+              ...commonData,
+              postedAt: existing.postedAt,
+              image: state.uploadedPhotoDataUrl || existing.image || CATEGORY_IMAGES[category]
+            },
+            state.currentUser.uid
+          );
+          invalidateListingIndex(existing);
+          hideModal('sellModal');
+          showToast('Listing updated across all devices!', 'success');
+          return;
+        }
       }
-    }
 
-    const newAd = {
-      id: 'user-' + Date.now(),
-      ...commonData,
-      postedAt: Date.now(),
-      image: state.uploadedPhotoDataUrl || CATEGORY_IMAGES[category] || CATEGORY_IMAGES['Top Speakers'],
-      isUserAd: true
-    };
-    state.listings.unshift(newAd);
-    state.activeView = 'browse';
-    savePersisted();
-    hideModal('sellModal');
-    renderAll();
-    showToast('Your DJ gear listing is now live!', 'success');
+      await createListingDoc(
+        {
+          ...commonData,
+          image: state.uploadedPhotoDataUrl || CATEGORY_IMAGES[category] || CATEGORY_IMAGES['Top Speakers']
+        },
+        state.currentUser.uid
+      );
+
+      // Save seller phone to profile for next time if empty
+      if (!state.currentUser.phone) {
+        state.currentUser.phone = phoneDigits;
+        updateUserProfileDoc(state.currentUser.uid, { phone: phoneDigits }).catch(() => {});
+      }
+
+      state.activeView = 'browse';
+      hideModal('sellModal');
+      showToast('Your DJ gear is now live for all buyers!', 'success');
+    } catch (err) {
+      console.error('Save listing error:', err);
+      showToast('Could not publish listing. Please check connection & try again.', 'error');
+    } finally {
+      setButtonBusy(submitBtn, false);
+    }
   });
 
   // Chat Modal actions
@@ -416,18 +590,18 @@ function init() {
   document.getElementById('chatBackMobileBtn').addEventListener('click', () => {
     document.getElementById('chatSidebar').classList.remove('hidden');
     document.getElementById('chatMainPane').classList.add('hidden');
+    document.getElementById('chatMainPane').classList.remove('flex');
   });
   document.getElementById('chatThreadList').addEventListener('click', e => {
     const delBtn = e.target.closest('.chat-delete-thread');
     if (delBtn) {
       e.stopPropagation();
-      deleteChatThread(delBtn.dataset.id);
+      deleteChatThread(delBtn.dataset.id, delBtn.dataset.remote === 'true');
       return;
     }
     const btn = e.target.closest('.chat-thread-item');
     if (!btn) return;
-    state.activeChatId = btn.dataset.id;
-    renderChatUI();
+    selectChatThread(btn.dataset.id, btn.dataset.remote === 'true');
   });
   document.querySelectorAll('.quick-msg-chip').forEach(chip => {
     chip.addEventListener('click', () => sendBuyerMessage(chip.dataset.msg));
@@ -458,59 +632,107 @@ function init() {
     input.value = '';
   });
 
-  // Auth Modal listeners
-  document.getElementById('authNavBtn').addEventListener('click', openAuthModal);
+  // Real Firebase Auth Modal listeners
+  document.getElementById('authNavBtn').addEventListener('click', () => {
+    setAuthError('');
+    openAuthModal();
+  });
   document.getElementById('closeAuthBtn').addEventListener('click', () => hideModal('authModal'));
   bindBackdropClose('authModal');
-  document.getElementById('tabLoginBtn').addEventListener('click', () => setAuthTab('login'));
-  document.getElementById('tabSignupBtn').addEventListener('click', () => setAuthTab('signup'));
-
-  document.getElementById('loginForm').addEventListener('submit', e => {
-    e.preventDefault();
-    const identifier = document.getElementById('loginIdentifier').value.trim();
-    if (!identifier) return;
-    const digits = identifier.replace(/\D/g, '');
-    const isPhone = digits.length === 10 && !identifier.includes('@');
-    const derivedName = isPhone
-      ? `DJ Member ${digits.slice(-4)}`
-      : identifier
-          .split('@')[0]
-          .replace(/[._-]+/g, ' ')
-          .replace(/\b\w/g, c => c.toUpperCase());
-    state.currentUser = {
-      name: derivedName,
-      phone: isPhone ? digits : '9835100000',
-      email: identifier.includes('@') ? identifier : ''
-    };
-    savePersisted();
-    hideModal('authModal');
-    renderHeaderBadges();
-    showToast(`Welcome back, ${state.currentUser.name}!`, 'success');
+  document.getElementById('tabLoginBtn').addEventListener('click', () => {
+    setAuthError('');
+    setAuthTab('login');
+  });
+  document.getElementById('tabSignupBtn').addEventListener('click', () => {
+    setAuthError('');
+    setAuthTab('signup');
   });
 
-  document.getElementById('signupForm').addEventListener('submit', e => {
+  document.getElementById('googleSignInBtn').addEventListener('click', async e => {
+    setAuthError('');
+    const btn = e.currentTarget;
+    setButtonBusy(btn, true, 'Signing in...');
+    try {
+      const user = await loginWithGoogle();
+      hideModal('authModal');
+      showToast(`Welcome, ${user.displayName || 'Member'}!`, 'success');
+    } catch (err) {
+      if (err?.code !== 'auth/popup-closed-by-user') {
+        setAuthError(getFriendlyAuthError(err));
+      }
+    } finally {
+      setButtonBusy(btn, false);
+    }
+  });
+
+  document.getElementById('loginForm').addEventListener('submit', async e => {
     e.preventDefault();
+    setAuthError('');
+    const email = document.getElementById('loginIdentifier').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    const btn = document.getElementById('loginSubmitBtn');
+    setButtonBusy(btn, true, 'Signing in...');
+    try {
+      await loginWithEmail(email, password);
+      hideModal('authModal');
+      showToast('Logged in successfully!', 'success');
+    } catch (err) {
+      setAuthError(getFriendlyAuthError(err));
+    } finally {
+      setButtonBusy(btn, false);
+    }
+  });
+
+  document.getElementById('signupForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    setAuthError('');
     const name = document.getElementById('signupName').value.trim();
-    const phone = document.getElementById('signupPhone').value.replace(/\D/g, '').slice(-10);
     const email = document.getElementById('signupEmail').value.trim();
-    state.currentUser = { name, phone, email };
-    savePersisted();
-    hideModal('authModal');
-    renderHeaderBadges();
-    showToast(`Account created! Welcome, ${name}`, 'success');
+    const phone = document.getElementById('signupPhone').value.replace(/\D/g, '').slice(-10);
+    const password = document.getElementById('signupPassword').value;
+    const btn = document.getElementById('signupSubmitBtn');
+    setButtonBusy(btn, true, 'Creating account...');
+    try {
+      await signupWithEmail({
+        name,
+        email,
+        password,
+        phone,
+        city: state.buyerLocation.city,
+        state: state.buyerLocation.state
+      });
+      hideModal('authModal');
+      showToast(`Account created! Welcome, ${name}`, 'success');
+    } catch (err) {
+      setAuthError(getFriendlyAuthError(err));
+    } finally {
+      setButtonBusy(btn, false);
+    }
   });
 
-  document.getElementById('demoLoginBtn').addEventListener('click', () => {
-    state.currentUser = {
-      name: 'Rahul DJ & Sound',
-      phone: '9835199402',
-      email: 'rahul.dj@soundbazaar.in'
-    };
-    savePersisted();
-    hideModal('authModal');
-    renderHeaderBadges();
-    showToast('Logged in as Rahul DJ & Sound', 'success');
-  });
+  const phoneForm = document.getElementById('accountPhoneForm');
+  if (phoneForm) {
+    phoneForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      if (!state.currentUser?.uid) return;
+      const digits = document.getElementById('accountPhoneInput').value.replace(/\D/g, '').slice(-10);
+      if (digits.length !== 10) {
+        showToast('Enter a valid 10-digit mobile number', 'error');
+        return;
+      }
+      try {
+        await updateUserProfileDoc(state.currentUser.uid, { phone: digits });
+        state.currentUser.phone = digits;
+        document.getElementById('accountContact').textContent = `+91 ${digits}${
+          state.currentUser.email ? ' • ' + state.currentUser.email : ''
+        }`;
+        showToast('Phone number saved to your profile!', 'success');
+      } catch (err) {
+        console.error('Save phone failed:', err);
+        showToast('Could not save phone number.', 'error');
+      }
+    });
+  }
 
   document.getElementById('accountGoMyAdsBtn').addEventListener('click', () => {
     hideModal('authModal');
@@ -518,12 +740,14 @@ function init() {
     renderAll();
   });
 
-  document.getElementById('logoutBtn').addEventListener('click', () => {
-    state.currentUser = null;
-    savePersisted();
-    hideModal('authModal');
-    renderHeaderBadges();
-    showToast('Logged out successfully');
+  document.getElementById('logoutBtn').addEventListener('click', async () => {
+    try {
+      await logoutUser();
+      hideModal('authModal');
+      showToast('Logged out successfully');
+    } catch (err) {
+      showToast('Could not log out. Please try again.', 'error');
+    }
   });
 
   // Mobile Bottom Nav listeners
@@ -534,8 +758,8 @@ function init() {
   });
   document
     .getElementById('bnavChatsBtn')
-    .addEventListener('click', () => openChatModal(null, showModal));
-  document.getElementById('bnavSellBtn').addEventListener('click', () => openSellModal());
+    .addEventListener('click', () => openChatModal(null, showModal, openAuthModal));
+  document.getElementById('bnavSellBtn').addEventListener('click', () => requireSignedInForSell());
   document.getElementById('bnavSavedBtn').addEventListener('click', () => {
     state.activeView = state.activeView === 'saved' ? 'browse' : 'saved';
     renderAll();
@@ -568,7 +792,7 @@ function init() {
     hideModal('mobileFilterModal');
   });
 
-  // Keep header location format & chat pane layout synced on resize/orientation change
+  // Sync mobile/desktop header format & chat layout on resize
   window.addEventListener(
     'resize',
     debounce(() => {
@@ -580,12 +804,16 @@ function init() {
     }, 150)
   );
 
+  // Render starter catalog immediately, then hydrate live Firebase data
+  rebuildMergedListings();
   renderAll();
+  attachFirebaseListeners();
 
-  // Open shared listing directly if URL contains ?listing=<id>
+  // Open shared seed listing immediately if present
   const params = new URLSearchParams(window.location.search);
   const sharedId = params.get('listing');
   if (sharedId && state.listings.some(l => l.id === sharedId)) {
+    attachFirebaseListeners._sharedHandled = true;
     openDetailModal(sharedId);
   }
 }

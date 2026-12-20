@@ -236,9 +236,9 @@ export function populateCitySelect(selectEl, stateName, selectedCity, includeAll
 }
 
 /**
- * Resize and compress an uploaded image file to JPEG data URL so it fits safely in localStorage.
+ * Resize and compress an uploaded image file to JPEG data URL so it fits safely in Firestore (~<380 KB).
  */
-export function compressImageFile(file, maxDimension = 960, quality = 0.78) {
+export function compressImageFile(file, maxDimension = 800, quality = 0.72) {
   return new Promise((resolve, reject) => {
     if (!file || !file.type.startsWith('image/')) {
       reject(new Error('Please select a valid image file (JPG, PNG, or WebP).'));
@@ -276,7 +276,15 @@ export function compressImageFile(file, maxDimension = 960, quality = 0.78) {
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, width, height);
         ctx.drawImage(img, 0, 0, width, height);
-        resolve(canvas.toDataURL('image/jpeg', quality));
+        let dataUrl = canvas.toDataURL('image/jpeg', quality);
+        if (dataUrl.length > 350000) {
+          dataUrl = canvas.toDataURL('image/jpeg', 0.52);
+        }
+        if (dataUrl.length > 420000) {
+          reject(new Error('Compressed photo is still too large. Please pick a simpler/smaller photo.'));
+          return;
+        }
+        resolve(dataUrl);
       };
       img.src = reader.result;
     };

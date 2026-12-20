@@ -1,5 +1,5 @@
 // =========================================================================
-// STATE MANAGEMENT (with safe localStorage persistence)
+// STATE MANAGEMENT (Firebase Real-Time + Local Guest Fallback)
 // =========================================================================
 
 import { SEED_LISTINGS, STORAGE_KEY } from './data.js';
@@ -20,10 +20,14 @@ const persisted = loadPersisted();
 
 export const state = {
   buyerLocation: persisted?.buyerLocation || { city: 'Ranchi', state: 'Jharkhand' },
-  currentUser: persisted?.currentUser || null,
-  listings: [...(Array.isArray(persisted?.userAds) ? persisted.userAds : []), ...SEED_LISTINGS],
+  currentUser: null, // Hydrated by Firebase Auth onAuthStateChanged
+  authReady: false,
+  remoteListings: [], // Live documents from Firestore `listings` collection
+  listings: [...SEED_LISTINGS], // Merged: remoteListings + SEED_LISTINGS
   savedIds: new Set(Array.isArray(persisted?.savedIds) ? persisted.savedIds : []),
-  chats: persisted?.chats && typeof persisted.chats === 'object' ? persisted.chats : {},
+  chats: persisted?.chats && typeof persisted.chats === 'object' ? persisted.chats : {}, // Local demo chats for seed listings
+  remoteChats: [], // Live threads from Firestore `chats` collection
+  activeRemoteMessages: [], // Live messages for active remote chat
   activeView: 'browse', // 'browse' | 'saved' | 'myads'
   search: '',
   category: 'All Gear',
@@ -35,6 +39,7 @@ export const state = {
   sortBy: 'nearest',
   activeDetailId: null,
   activeChatId: null,
+  activeChatIsRemote: false,
   editingListingId: null,
   pendingDeleteId: null,
   uploadedPhotoDataUrl: null,
@@ -42,19 +47,39 @@ export const state = {
   lastSearchMatchedTerms: ''
 };
 
+export function rebuildMergedListings() {
+  const uid = state.currentUser?.uid || null;
+  const remoteMapped = state.remoteListings.map(item => ({
+    ...item,
+    isRemote: true,
+    isUserAd: Boolean(uid && item.ownerId === uid)
+  }));
+  const seedMapped = SEED_LISTINGS.map(item => ({
+    ...item,
+    isRemote: false,
+    isUserAd: false
+  }));
+  state.listings = [...remoteMapped, ...seedMapped];
+}
+
+export function getTotalChatCount() {
+  const localIds = Object.keys(state.chats).filter(id =>
+    state.listings.some(l => l.id === id)
+  );
+  return state.remoteChats.length + localIds.length;
+}
+
 export function savePersisted() {
   try {
     const payload = {
       buyerLocation: state.buyerLocation,
-      currentUser: state.currentUser,
-      userAds: state.listings.filter(l => l.isUserAd),
       savedIds: Array.from(state.savedIds),
       chats: state.chats
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     return true;
   } catch {
-    showToast('Storage full — remove older photos or ads to save changes.', 'error');
+    showToast('Browser storage full — clear older demo chats.', 'error');
     return false;
   }
 }

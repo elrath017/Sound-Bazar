@@ -33,19 +33,19 @@ Handles real-world typos and DJ slang using weighted keyboard edit distance, pho
 - **Shareable Listing Links** (`?listing=<id>`) that open directly to the listing when visited.
 
 ### In-App Chat & Price Negotiation
-- Built-in buyer–seller messaging drawer with thread list and live conversation view.
-- One-tap quick message chips (*Is this available?*, *Can I test sound?*, *Best final price?*).
-- **Make Offer** tool with amount validation and contextual seller auto-replies (accept, counter-offer, or decline).
+- **Real-time cross-device chats** (marked **Live**) for user-posted listings via Cloud Firestore.
+- Starter showcase listings support instant contextual demo auto-replies (accept, counter-offer, or decline).
+- One-tap quick message chips (**₹ Make Offer**, *Is this available?*, *Can I test sound?*, *Best final price?*).
 - Jump straight to WhatsApp from any thread or delete conversations you no longer need.
 
 ### Post, Edit & Delete Ads (Sell Gear)
 - Post used DJ equipment with title, category, brand, price, negotiable toggle, condition, wattage/spec, state/city/area, seller name, phone number, and description.
-- **Client-side photo optimization:** Uploaded images are automatically resized (max 960px) and compressed as JPEG so they save smoothly without hitting browser storage limits.
+- **Client-side photo optimization:** Uploaded images are automatically resized (max 800px) and JPEG-compressed so every photo fits safely inside Cloud Firestore on the free Spark tier.
 - **Edit or Delete** your posted ads directly from the listing card or **My Ads** view, protected by an in-app delete confirmation dialog.
 
 ### Saved Gear & Accounts
-- Bookmark listings to your **Saved** watchlist with live badge counts in the header and mobile bottom navigation.
-- Login, Sign Up, or use the **Quick Demo Login** (*Rahul DJ & Sound, Ranchi*) to prefill seller details and view stats for your ads, saved items, and active chats.
+- Bookmark listings to your **Saved** watchlist with live badge counts (synced to your account when signed in, or saved locally for guests).
+- Sign in with **Google** or **Email/Password** via Firebase Authentication, save your 10-digit WhatsApp number in **My Account**, and track counts for your ads, saved items, and active chats.
 
 ### Performance, Security & Accessibility
 - **XSS-safe rendering:** All dynamic text is HTML-escaped and image URLs are validated before rendering.
@@ -66,13 +66,22 @@ Handles real-world typos and DJ slang using weighted keyboard edit distance, pho
    - Inside the listing modal, click **Show Number** to reveal, call, or copy the seller's phone number.
 
 ### For Sellers
-1. **Post an ad:** Click **Sell Gear** (header/hero) or the centered **+** button on mobile.
-2. **Add details:** Fill in the title, category, brand, price, condition, location, contact number, and description. Optionally upload a product photo (it is auto-compressed; a category photo is used if left blank).
-3. **Publish:** Click **Post Listing Free** — your ad appears immediately at the top of nearby results with a **Your Ad** badge.
-4. **Manage listings:** Open **My Ads** to click **Edit** (update details/price/photo) or **Delete** (with confirmation).
+1. **Sign in:** Click **Login** and sign in with **Google** or **Email/Password**.
+2. **Post an ad:** Click **Sell Gear** (header/hero) or the centered **+** button on mobile.
+3. **Add details:** Fill in the title, category, brand, price, condition, location, contact number, and description. Optionally upload a product photo (auto-compressed for Firestore; a category photo is used if left blank).
+4. **Publish:** Click **Post Listing Free** — your ad publishes live to Firestore for all buyers with a **Your Ad** badge.
+5. **Manage listings & replies:** Open **My Ads** to click **Edit**, **Delete** (with confirmation), or **Inbox** to read buyer chats on your listing.
 
-### Demo Persistence Note
-This is a client-side demo marketplace with no backend server. Your location, account, posted/edited ads, saved items, and chat threads are saved in your browser's `localStorage`.
+### Demo & Live Cloud Persistence
+SoundBazaar India is connected to **Firebase** (`soundbazaar-in-2026`, `asia-south1` Mumbai):
+- **Accounts:** Real Email/Password & Google Sign-In via **Firebase Authentication**.
+- **Listings & Photos:** User-posted ads (with auto-compressed JPEG photos) are stored in **Cloud Firestore** (`listings` collection) and sync live across all devices. The 12 starter showcase items remain seeded in `js/data.js`.
+- **Saved Watchlist & Profile:** Synced to `users/{uid}` in Firestore when signed in (with `localStorage` fallback for signed-out guests).
+- **In-App Chats:** Buyer–seller conversations on user-posted listings sync in real time via Firestore (`chats/{chatId}/messages`). Starter showcase listings keep instant contextual demo auto-replies.
+
+> **Local Firebase config:** Copy `js/firebase-env.example.js` to `js/firebase-env.js` and fill in your Firebase Web App values. `js/firebase-env.js` is gitignored so API keys are never committed to Git. On Firebase Hosting, config loads automatically from `/__/firebase/init.json`.
+>
+> **When deploying to a live URL** (Netlify, Vercel, or GitHub Pages): add your hosted domain (for example `your-site.netlify.app` or `yourusername.github.io`, without `https://`) under **Firebase Console → Authentication → Settings → Authorized domains** so Google Sign-In works there.
 
 ---
 
@@ -86,15 +95,22 @@ Sound bazar/
 ├── js/
 │   ├── app.js          # App bootstrap, event delegation & shareable URL links
 │   ├── data.js         # Indian locations, categories & seed listings
-│   ├── state.js        # Centralized state & localStorage persistence
+│   ├── state.js        # Centralized state (merged Firestore + local guest fallback)
 │   ├── utils.js        # Escaping, INR/time formatting, photo compression & helpers
 │   ├── search.js       # Cached fuzzy search engine
 │   ├── render.js       # Safe DOM rendering for cards, badges & proximity groups
-│   ├── chat.js         # In-app chat & price offer engine
+│   ├── chat.js         # Hybrid chat engine (live Firestore + demo seed replies)
+│   ├── firebase-config.js  # Key-free Firebase Web SDK v11 loader
+│   ├── firebase-env.example.js # Template for local gitignored js/firebase-env.js
+│   ├── firebase-service.js # Auth, Firestore CRUD, watchlist & real-time chat listeners
 │   └── modals.js       # Accessible modal lifecycle manager
 ├── assets/
 │   ├── favicon.svg     # Vector brand icon
 │   └── images/         # Category JPEG product photos
+├── firebase.json       # Firebase Firestore & Auth config
+├── firestore.rules     # Hardened Cloud Firestore security rules
+├── firestore.indexes.json # Composite index for buyer-seller chat queries
+├── .firebaserc         # Default Firebase project alias
 ├── netlify.toml        # Netlify headers, caching & SPA fallback
 ├── vercel.json         # Vercel headers, caching & SPA rewrites
 └── .gitignore          # Repo-specific ignores

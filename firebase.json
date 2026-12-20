@@ -1,0 +1,20 @@
+{
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "auth": {
+    "providers": {
+      "emailPassword": true,
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "SoundBazaar India",
+        "supportEmail": "rahulkrp27@gmail.com",
+        "authorizedRedirectUris": [
+          "https://soundbazaar-in-2026.firebaseapp.com/__/auth/handler",
+          "http://localhost:3000",
+          "http://localhost:8000"
+        ]
+      }
+    }
+  }
+}

@@ -3,7 +3,7 @@
 // =========================================================================
 
 import { CATEGORIES, CATEGORY_ICONS, INDIA_LOCATIONS } from './data.js';
-import { state } from './state.js';
+import { getTotalChatCount, state } from './state.js';
 import { getFilteredListings } from './search.js';
 import {
   buildWhatsAppUrl,
@@ -32,7 +32,7 @@ export function renderHeaderBadges() {
     savedBadge.classList.toggle('hidden', state.savedIds.size === 0);
   }
 
-  const chatCount = Object.keys(state.chats).length;
+  const chatCount = getTotalChatCount();
   const chatBadge = document.getElementById('chatCountBadge');
   if (chatBadge) {
     chatBadge.textContent = String(chatCount);
@@ -215,7 +215,7 @@ function createCardHTML(item) {
           <div class="grid grid-cols-2 gap-1.5">
             <button type="button" class="card-chat-btn py-2 sm:py-1.5 px-1.5 sm:px-2.5 rounded-lg bg-orange-50 hover:bg-orange-100 text-orange-700 font-semibold text-[11px] sm:text-xs flex items-center justify-center gap-1 transition whitespace-nowrap" data-id="${safeId}">
               <i data-lucide="message-circle" class="w-3.5 h-3.5 shrink-0"></i>
-              <span>Chat</span>
+              <span>${item.isUserAd ? 'Inbox' : 'Chat'}</span>
             </button>
             <a href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer" class="card-wa-btn py-2 sm:py-1.5 px-1.5 sm:px-2.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold text-[11px] sm:text-xs flex items-center justify-center gap-1 transition whitespace-nowrap" aria-label="Chat on WhatsApp">
               <i data-lucide="phone-forwarded" class="w-3.5 h-3.5 shrink-0"></i>

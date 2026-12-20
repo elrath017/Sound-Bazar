@@ -320,7 +320,7 @@
 
     <div class="border-t border-slate-800">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-500">
-        <span>© 2026 SoundBazaar India. Local demo marketplace (data stored in your browser).</span>
+        <span>© 2026 SoundBazaar India. Powered by Firebase Auth &amp; Cloud Firestore.</span>
         <span>Built for fast, zero-commission local audio deals.</span>
       </div>
     </div>
@@ -675,6 +675,23 @@
       </div>
 
       <div id="authLoggedOutView" class="p-5 space-y-4">
+        <!-- Google Sign-In -->
+        <button id="googleSignInBtn" type="button" class="w-full py-2.5 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2.5">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+          </svg>
+          <span>Continue with Google</span>
+        </button>
+
+        <div class="flex items-center gap-3 text-[11px] font-medium text-slate-400 uppercase tracking-wider">
+          <span class="flex-1 h-px bg-slate-200"></span>
+          <span>or with email</span>
+          <span class="flex-1 h-px bg-slate-200"></span>
+        </div>
+
         <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-xl" role="tablist">
           <button id="tabLoginBtn" type="button" role="tab" aria-selected="true" class="py-1.5 rounded-lg text-xs font-semibold bg-white text-orange-700 shadow-sm transition">Login</button>
           <button id="tabSignupBtn" type="button" role="tab" aria-selected="false" class="py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">Create Account</button>
@@ -682,14 +699,14 @@
 
         <form id="loginForm" class="space-y-3">
           <div>
-            <label for="loginIdentifier" class="block text-xs font-semibold text-slate-700 mb-1">Mobile Number or Email *</label>
-            <input id="loginIdentifier" required type="text" placeholder="e.g., 9835123456 or rahul@example.com" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100" />
+            <label for="loginIdentifier" class="block text-xs font-semibold text-slate-700 mb-1">Email Address *</label>
+            <input id="loginIdentifier" required type="email" autocomplete="email" placeholder="e.g., rahul@example.com" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100" />
           </div>
           <div>
-            <label for="loginPassword" class="block text-xs font-semibold text-slate-700 mb-1">Password or OTP *</label>
-            <input id="loginPassword" required type="password" placeholder="Enter password or 4-digit OTP" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100" />
+            <label for="loginPassword" class="block text-xs font-semibold text-slate-700 mb-1">Password *</label>
+            <input id="loginPassword" required type="password" autocomplete="current-password" minlength="6" placeholder="Enter your password" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100" />
           </div>
-          <button type="submit" class="w-full py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-sm font-semibold shadow-sm transition">Login</button>
+          <button id="loginSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-sm font-semibold shadow-sm transition">Login</button>
         </form>
 
         <form id="signupForm" class="hidden space-y-3">
@@ -698,24 +715,21 @@
             <input id="signupName" required maxlength="60" type="text" placeholder="e.g., Rahul DJ &amp; Sound" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl outline-none focus:border-orange-500" />
           </div>
           <div>
-            <label for="signupPhone" class="block text-xs font-semibold text-slate-700 mb-1">10-Digit Mobile / WhatsApp *</label>
-            <input id="signupPhone" required type="tel" pattern="[0-9]{10}" maxlength="10" placeholder="e.g., 9835123456" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl outline-none focus:border-orange-500" />
+            <label for="signupEmail" class="block text-xs font-semibold text-slate-700 mb-1">Email Address *</label>
+            <input id="signupEmail" required type="email" autocomplete="email" placeholder="e.g., rahul@example.com" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl outline-none focus:border-orange-500" />
           </div>
           <div>
-            <label for="signupEmail" class="block text-xs font-semibold text-slate-700 mb-1">Email (optional)</label>
-            <input id="signupEmail" type="email" placeholder="e.g., rahul@example.com" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl outline-none focus:border-orange-500" />
+            <label for="signupPhone" class="block text-xs font-semibold text-slate-700 mb-1">10-Digit Mobile / WhatsApp (optional)</label>
+            <input id="signupPhone" type="tel" pattern="[0-9]{10}" maxlength="10" placeholder="e.g., 9835123456" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl outline-none focus:border-orange-500" />
           </div>
           <div>
             <label for="signupPassword" class="block text-xs font-semibold text-slate-700 mb-1">Create Password *</label>
-            <input id="signupPassword" required type="password" minlength="4" placeholder="Min 4 characters" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl outline-none focus:border-orange-500" />
+            <input id="signupPassword" required type="password" autocomplete="new-password" minlength="6" placeholder="Min 6 characters" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl outline-none focus:border-orange-500" />
           </div>
-          <button type="submit" class="w-full py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-sm font-semibold shadow-sm transition">Create Free Account</button>
+          <button id="signupSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-sm font-semibold shadow-sm transition">Create Free Account</button>
         </form>
 
-        <div class="pt-3 border-t border-slate-100 space-y-2">
-          <button id="demoLoginBtn" type="button" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">Quick Demo Login (Rahul DJ, Ranchi)</button>
-          <p class="text-[11px] text-slate-400 text-center">Demo mode: account info is stored locally on your device.</p>
-        </div>
+        <p id="authErrorMsg" class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>
       </div>
 
       <div id="authLoggedInView" class="hidden p-5 space-y-4">
@@ -724,9 +738,17 @@
           <div class="min-w-0 flex-1">
             <div id="accountName" class="font-bold text-slate-900 truncate">Rahul DJ</div>
             <div id="accountContact" class="text-xs text-slate-500 truncate">+91 9835123456</div>
-            <div id="accountCity" class="text-[11px] font-medium text-emerald-700 mt-0.5">Verified Member • Ranchi</div>
+            <div id="accountCity" class="text-[11px] font-medium text-emerald-700 mt-0.5">Signed in via Firebase</div>
           </div>
         </div>
+
+        <form id="accountPhoneForm" class="flex items-end gap-2">
+          <div class="flex-1 min-w-0">
+            <label for="accountPhoneInput" class="block text-xs font-semibold text-slate-700 mb-1">Saved WhatsApp / Mobile (10 digits)</label>
+            <input id="accountPhoneInput" type="tel" pattern="[0-9]{10}" maxlength="10" placeholder="e.g., 9835123456" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl outline-none focus:border-orange-500" />
+          </div>
+          <button type="submit" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shrink-0 h-[38px]">Save</button>
+        </form>
 
         <div class="grid grid-cols-3 gap-2 text-center">
           <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">

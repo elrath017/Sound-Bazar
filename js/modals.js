@@ -3,7 +3,7 @@
 // =========================================================================
 
 import { QUICK_CITIES } from './data.js';
-import { state } from './state.js';
+import { getTotalChatCount, state } from './state.js';
 import {
   buildWhatsAppUrl,
   copyText,
@@ -252,12 +252,14 @@ export function openAuthModal() {
     document.getElementById('accountContact').textContent = state.currentUser.phone
       ? `+91 ${state.currentUser.phone}${state.currentUser.email ? ' • ' + state.currentUser.email : ''}`
       : state.currentUser.email || 'SoundBazaar Member';
-    document.getElementById('accountCity').textContent = `Verified Member • ${state.buyerLocation.city}, ${state.buyerLocation.state}`;
+    document.getElementById('accountCity').textContent = `Signed in via Firebase • ${state.buyerLocation.city}, ${state.buyerLocation.state}`;
     document.getElementById('accMyAdsCount').textContent = String(
       state.listings.filter(l => l.isUserAd).length
     );
     document.getElementById('accSavedCount').textContent = String(state.savedIds.size);
-    document.getElementById('accChatsCount').textContent = String(Object.keys(state.chats).length);
+    document.getElementById('accChatsCount').textContent = String(getTotalChatCount());
+    const phoneInput = document.getElementById('accountPhoneInput');
+    if (phoneInput) phoneInput.value = state.currentUser.phone || '';
   } else {
     titleEl.textContent = 'Login to SoundBazaar';
     loggedIn.classList.add('hidden');

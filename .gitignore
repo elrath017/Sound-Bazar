@@ -7,6 +7,11 @@ Desktop.ini
 .vscode/
 .idea/
 
-# Hosting CLI local folders (matches netlify.toml & vercel.json)
+# Local Firebase web config (contains project API key — copy from js/firebase-env.example.js)
+js/firebase-env.js
+
+# Hosting CLI local folders & debug logs (matches netlify.toml, vercel.json & firebase.json)
 .netlify/
 .vercel/
+.firebase/
+firebase-debug.log*
