@@ -1,5 +1,6 @@
 {
   "hosting": {
+    "site": "soundbazar",
     "public": ".",
     "cleanUrls": true,
     "ignore": [
@@ -61,6 +62,7 @@
         "oAuthBrandDisplayName": "SoundBazaar India",
         "supportEmail": "rahulkrp27@gmail.com",
         "authorizedRedirectUris": [
+          "https://soundbazar.web.app/__/auth/handler",
           "https://soundbazaar-in-2026.firebaseapp.com/__/auth/handler",
           "https://soundbazaar-in-2026.web.app/__/auth/handler",
           "http://localhost:3000",

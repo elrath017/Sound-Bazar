@@ -125,10 +125,3 @@ Open: http://localhost:8000
 
 ---
 
-## Host for Free
-
-- **Firebase Hosting *(Recommended — Zero Watermark)*:** Already deployed at https://soundbazaar-in-2026.web.app. Auto-loads Firebase config from `/__/firebase/init.json` (no API keys in Git, no env vars needed). To redeploy:
-  ```bash
-  npx -y firebase-tools@latest deploy --only hosting
-  ```
-- **Netlify / Vercel / GitHub Pages:** `netlify.toml` and `vercel.json` remain preconfigured if you prefer another host. *(Note: Netlify's free tier displays a "Powered by Netlify" badge.)*
