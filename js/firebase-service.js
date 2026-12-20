@@ -1,32 +1,8 @@
 // =========================================================================
-// FIREBASE SERVICE LAYER — Auth, Real-Time Listings, Saved & Live Chats
+// FIREBASE SERVICE LAYER — Non-Blocking Auth, Real-Time Listings & Chats
 // =========================================================================
 
-import {
-  isFirebaseConfigured,
-  auth,
-  db,
-  googleProvider,
-  onAuthStateChanged,
-  signInWithEmailAndPassword,
-  createUserWithEmailAndPassword,
-  signInWithPopup,
-  updateProfile,
-  signOut,
-  collection,
-  doc,
-  getDoc,
-  getDocs,
-  setDoc,
-  addDoc,
-  updateDoc,
-  deleteDoc,
-  query,
-  where,
-  orderBy,
-  onSnapshot,
-  serverTimestamp
-} from './firebase-config.js';
+import { auth, db, ensureFirebase, googleProvider, isFirebaseConfigured, sdk } from './firebase-config.js';
 
 export const ALLOWED_AUTH_ERRORS = {
   'auth/invalid-email': 'Please enter a valid email address.',
@@ -48,40 +24,52 @@ export function getFriendlyAuthError(err) {
   return ALLOWED_AUTH_ERRORS[code] || err?.message || 'Authentication failed. Please try again.';
 }
 
-// ---------- Authentication ----------
-function assertFirebaseReady() {
-  if (!isFirebaseConfigured || !auth || !db) {
+async function requireFirebase() {
+  const ok = await ensureFirebase();
+  if (!ok || !isFirebaseConfigured || !auth || !db || !sdk) {
     const err = new Error(
-      'Firebase is not configured in this deployment. Add js/firebase-env.js locally or deploy on Firebase Hosting.'
+      'Firebase is not configured in this deployment. Add js/firebase-env.js locally or set Netlify environment variables.'
     );
     err.code = 'app/firebase-not-configured';
     throw err;
   }
 }
 
+// ---------- Authentication ----------
 export function subscribeAuth(callback) {
-  if (!isFirebaseConfigured || !auth) {
-    callback(null);
-    return () => {};
-  }
-  return onAuthStateChanged(auth, callback);
+  let unsub = null;
+  let cancelled = false;
+
+  ensureFirebase().then(ok => {
+    if (cancelled) return;
+    if (!ok || !auth || !sdk) {
+      callback(null);
+      return;
+    }
+    unsub = sdk.onAuthStateChanged(auth, callback);
+  });
+
+  return () => {
+    cancelled = true;
+    if (typeof unsub === 'function') unsub();
+  };
 }
 
 export async function loginWithEmail(email, password) {
-  assertFirebaseReady();
-  const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
+  await requireFirebase();
+  const cred = await sdk.signInWithEmailAndPassword(auth, email.trim(), password);
   return cred.user;
 }
 
 export async function signupWithEmail({ name, email, password, phone, city, state }) {
-  assertFirebaseReady();
-  const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
+  await requireFirebase();
+  const cred = await sdk.createUserWithEmailAndPassword(auth, email.trim(), password);
   const cleanName = name.trim().slice(0, 80);
   if (cleanName) {
-    await updateProfile(cred.user, { displayName: cleanName });
+    await sdk.updateProfile(cred.user, { displayName: cleanName });
   }
-  await setDoc(
-    doc(db, 'users', cred.user.uid),
+  await sdk.setDoc(
+    sdk.doc(db, 'users', cred.user.uid),
     {
       name: cleanName,
       email: (email || '').trim().slice(0, 120),
@@ -89,7 +77,7 @@ export async function signupWithEmail({ name, email, password, phone, city, stat
       city: (city || '').slice(0, 60),
       state: (state || '').slice(0, 60),
       savedIds: [],
-      updatedAt: serverTimestamp()
+      updatedAt: sdk.serverTimestamp()
     },
     { merge: true }
   );
@@ -97,54 +85,54 @@ export async function signupWithEmail({ name, email, password, phone, city, stat
 }
 
 export async function loginWithGoogle() {
-  assertFirebaseReady();
-  const cred = await signInWithPopup(auth, googleProvider);
-  const userRef = doc(db, 'users', cred.user.uid);
-  const snap = await getDoc(userRef);
+  await requireFirebase();
+  const cred = await sdk.signInWithPopup(auth, googleProvider);
+  const userRef = sdk.doc(db, 'users', cred.user.uid);
+  const snap = await sdk.getDoc(userRef);
   if (!snap.exists()) {
-    await setDoc(userRef, {
+    await sdk.setDoc(userRef, {
       name: (cred.user.displayName || 'DJ Member').slice(0, 80),
       email: (cred.user.email || '').slice(0, 120),
       phone: '',
       savedIds: [],
-      updatedAt: serverTimestamp()
+      updatedAt: sdk.serverTimestamp()
     });
   }
   return cred.user;
 }
 
 export async function logoutUser() {
-  if (!isFirebaseConfigured || !auth) return;
-  await signOut(auth);
+  if (!(await ensureFirebase()) || !auth || !sdk) return;
+  await sdk.signOut(auth);
 }
 
 // ---------- User Profile & Saved Watchlist ----------
 export async function fetchUserProfile(uid) {
-  if (!isFirebaseConfigured || !db) return null;
-  const snap = await getDoc(doc(db, 'users', uid));
+  if (!(await ensureFirebase()) || !db || !sdk) return null;
+  const snap = await sdk.getDoc(sdk.doc(db, 'users', uid));
   return snap.exists() ? snap.data() : null;
 }
 
 export async function updateUserProfileDoc(uid, partial) {
-  assertFirebaseReady();
-  await setDoc(
-    doc(db, 'users', uid),
+  await requireFirebase();
+  await sdk.setDoc(
+    sdk.doc(db, 'users', uid),
     {
       ...partial,
-      updatedAt: serverTimestamp()
+      updatedAt: sdk.serverTimestamp()
     },
     { merge: true }
   );
 }
 
 export async function syncSavedIds(uid, savedIdsArray) {
-  if (!isFirebaseConfigured || !db) return;
+  if (!(await ensureFirebase()) || !db || !sdk) return;
   const limited = Array.from(new Set(savedIdsArray)).slice(0, 200);
-  await setDoc(
-    doc(db, 'users', uid),
+  await sdk.setDoc(
+    sdk.doc(db, 'users', uid),
     {
       savedIds: limited,
-      updatedAt: serverTimestamp()
+      updatedAt: sdk.serverTimestamp()
     },
     { merge: true }
   );
@@ -152,27 +140,36 @@ export async function syncSavedIds(uid, savedIdsArray) {
 
 // ---------- Real-Time Listings ----------
 export function subscribeListings(onData, onError) {
-  if (!isFirebaseConfigured || !db) {
-    return () => {};
-  }
-  const q = query(collection(db, 'listings'), orderBy('postedAt', 'desc'));
-  return onSnapshot(
-    q,
-    snapshot => {
-      const items = snapshot.docs.map(d => ({
-        id: d.id,
-        ...d.data(),
-        isRemote: true
-      }));
-      onData(items);
-    },
-    err => {
-      if (typeof onError === 'function') onError(err);
-    }
-  );
+  let unsub = null;
+  let cancelled = false;
+
+  ensureFirebase().then(ok => {
+    if (cancelled || !ok || !db || !sdk) return;
+    const q = sdk.query(sdk.collection(db, 'listings'), sdk.orderBy('postedAt', 'desc'));
+    unsub = sdk.onSnapshot(
+      q,
+      snapshot => {
+        const items = snapshot.docs.map(d => ({
+          id: d.id,
+          ...d.data(),
+          isRemote: true
+        }));
+        onData(items);
+      },
+      err => {
+        if (typeof onError === 'function') onError(err);
+      }
+    );
+  });
+
+  return () => {
+    cancelled = true;
+    if (typeof unsub === 'function') unsub();
+  };
 }
 
 export async function createListingDoc(data, ownerUid) {
+  await requireFirebase();
   const payload = {
     ownerId: ownerUid,
     title: data.title.slice(0, 120),
@@ -190,14 +187,15 @@ export async function createListingDoc(data, ownerUid) {
     description: data.description.slice(0, 1000),
     image: data.image,
     postedAt: Date.now(),
-    createdAt: serverTimestamp(),
-    updatedAt: serverTimestamp()
+    createdAt: sdk.serverTimestamp(),
+    updatedAt: sdk.serverTimestamp()
   };
-  const ref = await addDoc(collection(db, 'listings'), payload);
+  const ref = await sdk.addDoc(sdk.collection(db, 'listings'), payload);
   return { id: ref.id, ...payload, isRemote: true, isUserAd: true };
 }
 
 export async function updateListingDoc(listingId, data, ownerUid) {
+  await requireFirebase();
   const payload = {
     ownerId: ownerUid,
     title: data.title.slice(0, 120),
@@ -215,13 +213,14 @@ export async function updateListingDoc(listingId, data, ownerUid) {
     description: data.description.slice(0, 1000),
     image: data.image,
     postedAt: data.postedAt || Date.now(),
-    updatedAt: serverTimestamp()
+    updatedAt: sdk.serverTimestamp()
   };
-  await updateDoc(doc(db, 'listings', listingId), payload);
+  await sdk.updateDoc(sdk.doc(db, 'listings', listingId), payload);
 }
 
 export async function deleteListingDoc(listingId) {
-  await deleteDoc(doc(db, 'listings', listingId));
+  await requireFirebase();
+  await sdk.deleteDoc(sdk.doc(db, 'listings', listingId));
 }
 
 // ---------- Real-Time Buyer-Seller Chats ----------
@@ -230,53 +229,76 @@ export function makeChatId(listingId, buyerUid) {
 }
 
 export function subscribeUserChats(uid, onData, onError) {
-  if (!isFirebaseConfigured || !db) {
-    return () => {};
-  }
-  const q = query(
-    collection(db, 'chats'),
-    where('participants', 'array-contains', uid),
-    orderBy('lastMessageAt', 'desc')
-  );
-  return onSnapshot(
-    q,
-    snapshot => {
-      const threads = snapshot.docs.map(d => ({
-        id: d.id,
-        ...d.data(),
-        isRemote: true
-      }));
-      onData(threads);
-    },
-    err => {
-      if (typeof onError === 'function') onError(err);
-    }
-  );
+  let unsub = null;
+  let cancelled = false;
+
+  ensureFirebase().then(ok => {
+    if (cancelled || !ok || !db || !sdk) return;
+    const q = sdk.query(
+      sdk.collection(db, 'chats'),
+      sdk.where('participants', 'array-contains', uid),
+      sdk.orderBy('lastMessageAt', 'desc')
+    );
+    unsub = sdk.onSnapshot(
+      q,
+      snapshot => {
+        const threads = snapshot.docs.map(d => ({
+          id: d.id,
+          ...d.data(),
+          isRemote: true
+        }));
+        onData(threads);
+      },
+      err => {
+        if (typeof onError === 'function') onError(err);
+      }
+    );
+  });
+
+  return () => {
+    cancelled = true;
+    if (typeof unsub === 'function') unsub();
+  };
 }
 
 export function subscribeChatMessages(chatId, onData, onError) {
-  const q = query(collection(db, 'chats', chatId, 'messages'), orderBy('createdAt', 'asc'));
-  return onSnapshot(
-    q,
-    snapshot => {
-      const messages = snapshot.docs.map(d => ({
-        id: d.id,
-        ...d.data()
-      }));
-      onData(messages);
-    },
-    err => {
-      if (typeof onError === 'function') onError(err);
-    }
-  );
+  let unsub = null;
+  let cancelled = false;
+
+  ensureFirebase().then(ok => {
+    if (cancelled || !ok || !db || !sdk) return;
+    const q = sdk.query(
+      sdk.collection(db, 'chats', chatId, 'messages'),
+      sdk.orderBy('createdAt', 'asc')
+    );
+    unsub = sdk.onSnapshot(
+      q,
+      snapshot => {
+        const messages = snapshot.docs.map(d => ({
+          id: d.id,
+          ...d.data()
+        }));
+        onData(messages);
+      },
+      err => {
+        if (typeof onError === 'function') onError(err);
+      }
+    );
+  });
+
+  return () => {
+    cancelled = true;
+    if (typeof unsub === 'function') unsub();
+  };
 }
 
 export async function ensureRemoteChatThread(listing, buyerUser) {
+  await requireFirebase();
   const chatId = makeChatId(listing.id, buyerUser.uid);
-  const chatRef = doc(db, 'chats', chatId);
-  const snap = await getDoc(chatRef);
+  const chatRef = sdk.doc(db, 'chats', chatId);
+  const snap = await sdk.getDoc(chatRef);
   if (!snap.exists()) {
-    await setDoc(chatRef, {
+    await sdk.setDoc(chatRef, {
       listingId: listing.id.slice(0, 120),
       listingTitle: listing.title.slice(0, 120),
       listingPrice: Number(listing.price) || 0,
@@ -290,31 +312,33 @@ export async function ensureRemoteChatThread(listing, buyerUser) {
       participants: [buyerUser.uid, listing.ownerId],
       lastMessage: 'Started a conversation',
       lastMessageAt: Date.now(),
-      createdAt: serverTimestamp()
+      createdAt: sdk.serverTimestamp()
     });
   }
   return chatId;
 }
 
 export async function sendRemoteMessage(chatId, { senderUid, senderRole, text, offerAmount = null }) {
+  await requireFirebase();
   const cleanText = text.trim().slice(0, 500);
   if (!cleanText) return;
   const now = Date.now();
-  await addDoc(collection(db, 'chats', chatId, 'messages'), {
+  await sdk.addDoc(sdk.collection(db, 'chats', chatId, 'messages'), {
     senderUid,
     senderRole,
     text: cleanText,
     offerAmount: offerAmount ? Number(offerAmount) : null,
     createdAt: now
   });
-  await updateDoc(doc(db, 'chats', chatId), {
+  await sdk.updateDoc(sdk.doc(db, 'chats', chatId), {
     lastMessage: cleanText,
     lastMessageAt: now
   });
 }
 
 export async function deleteRemoteChatThread(chatId) {
-  const msgsSnap = await getDocs(collection(db, 'chats', chatId, 'messages'));
-  await Promise.all(msgsSnap.docs.map(d => deleteDoc(d.ref)));
-  await deleteDoc(doc(db, 'chats', chatId));
+  await requireFirebase();
+  const msgsSnap = await sdk.getDocs(sdk.collection(db, 'chats', chatId, 'messages'));
+  await Promise.all(msgsSnap.docs.map(d => sdk.deleteDoc(d.ref)));
+  await sdk.deleteDoc(sdk.doc(db, 'chats', chatId));
 }

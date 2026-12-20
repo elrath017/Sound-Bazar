@@ -50,6 +50,7 @@ import {
   debounce,
   populateCitySelect,
   populateStateSelect,
+  refreshIcons,
   showToast
 } from './utils.js';
 
@@ -808,6 +809,9 @@ function init() {
   state.locationScope = 'nearby';
   state.sortBy = 'nearest';
   document.getElementById('sortSelect').value = 'nearest';
+
+  // Ensure Lucide icons render once the deferred CDN script finishes loading
+  window.addEventListener('load', () => refreshIcons(), { once: true });
 
   // Render starter catalog immediately, then hydrate live Firebase data
   rebuildMergedListings();
