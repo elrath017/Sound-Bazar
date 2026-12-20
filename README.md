@@ -1,6 +1,80 @@
-# SoundBazaar India — Local DJ Sound System Marketplace
+# SoundBazaar India
 
-A modern, zero-build, responsive marketplace web app for buying and selling used DJ sound gear across India — speakers, dual 18" bass bins, amplifiers, mixers/controllers, lighting truss rigs, and full wedding setups.
+**SoundBazaar India** is a local, zero-commission marketplace web app for buying and selling pre-owned DJ sound equipment across India — including top speakers, dual 18" bass bins, amplifiers, mixers/controllers, lighting & truss rigs, and complete wedding DJ setups.
+
+It is built as a fast, responsive, zero-build web app using semantic HTML5, Tailwind CSS, CSS custom properties, and modular ES Modules.
+
+---
+
+## Features
+
+### Location-First Discovery
+- Automatically prioritizes listings in **your city first → your state → across India**.
+- Switch your location anytime from the header location pill or quick-switch city buttons (supports 14 Indian states and major DJ hubs).
+- Choose between **Nearby First**, **My City Only**, **My State Only**, or **Pick State/City** filters.
+
+### Smart Fuzzy Search
+Handles real-world typos and DJ slang using weighted keyboard edit distance, phonetic matching, consonant skeletons, synonyms, and cached token indexes:
+- **Spelling mistakes & phonetics:** `ahujaa`, `spekar`, `amplifire`, `pioner`
+- **Short forms & missing vowels:** `spkr`, `amp`, `sub`, `cntrlr`
+- **Common DJ terms:** `box`, `base`, `rig`, `wedding`
+- **Missing spaces:** `jblspeaker`, `ahujabass`, `pioneermixer`
+
+### Filters & Sorting
+- Filter by category (**Top Speakers**, **Bass / Subwoofers**, **Amplifiers**, **Mixers & Controllers**, **Full DJ Setup**, **Lighting & Truss**).
+- Filter by equipment condition (**Like New**, **Good**, **Fair**, **Needs Repair**) and max budget (under ₹25,000 to ₹3,00,000).
+- Sort by **Nearest First**, **Price: Low to High**, **Price: High to Low**, or **Newest Listed**.
+- On mobile, all filters and sort options live inside a clean bottom sheet with an active filter count badge.
+
+### Listing Details & Direct Seller Contact
+- Full photo preview, brand, condition badge, wattage/spec, seller description, location, and live relative timestamps (`Just now`, `3 hours ago`, `Yesterday`).
+- **One-tap WhatsApp** button that pre-fills a message with the item title, price, and city.
+- **Direct Phone Reveal** with click-to-call (`tel:`) and one-click copy.
+- **Shareable Listing Links** (`?listing=<id>`) that open directly to the listing when visited.
+
+### In-App Chat & Price Negotiation
+- Built-in buyer–seller messaging drawer with thread list and live conversation view.
+- One-tap quick message chips (*Is this available?*, *Can I test sound?*, *Best final price?*).
+- **Make Offer** tool with amount validation and contextual seller auto-replies (accept, counter-offer, or decline).
+- Jump straight to WhatsApp from any thread or delete conversations you no longer need.
+
+### Post, Edit & Delete Ads (Sell Gear)
+- Post used DJ equipment with title, category, brand, price, negotiable toggle, condition, wattage/spec, state/city/area, seller name, phone number, and description.
+- **Client-side photo optimization:** Uploaded images are automatically resized (max 960px) and compressed as JPEG so they save smoothly without hitting browser storage limits.
+- **Edit or Delete** your posted ads directly from the listing card or **My Ads** view, protected by an in-app delete confirmation dialog.
+
+### Saved Gear & Accounts
+- Bookmark listings to your **Saved** watchlist with live badge counts in the header and mobile bottom navigation.
+- Login, Sign Up, or use the **Quick Demo Login** (*Rahul DJ & Sound, Ranchi*) to prefill seller details and view stats for your ads, saved items, and active chats.
+
+### Performance, Security & Accessibility
+- **XSS-safe rendering:** All dynamic text is HTML-escaped and image URLs are validated before rendering.
+- **Keyboard & screen-reader friendly:** ARIA modal roles, `<label>` associations, `Enter`/`Space` card activation, `Escape` to close modals, body scroll lock, focus restoration, and `prefers-reduced-motion` support.
+- **Lightweight assets:** Extracted, lazy-loaded JPEG images cached separately from the HTML shell.
+
+---
+
+## How to Use
+
+### For Buyers
+1. **Set your location:** Click the city pill in the top header (default: *Ranchi, Jharkhand*) and pick your state/city or tap a quick-switch city.
+2. **Find gear:** Use the search bar (typos and slang work), tap a category pill, or narrow results by location scope, condition, budget, and sort order.
+3. **Inspect & compare:** Click any listing card to view full specs, seller description, and location. Tap the **heart icon** to save favorites to **Saved**, or tap the **share icon** to copy a direct link.
+4. **Contact & negotiate:**
+   - Tap **Chat** to message the seller in-app, ask to test sound, or send a price offer via **₹ Make Offer**.
+   - Tap **WhatsApp** to start a pre-filled WhatsApp chat.
+   - Inside the listing modal, click **Show Number** to reveal, call, or copy the seller's phone number.
+
+### For Sellers
+1. **Post an ad:** Click **Sell Gear** (header/hero) or the centered **+** button on mobile.
+2. **Add details:** Fill in the title, category, brand, price, condition, location, contact number, and description. Optionally upload a product photo (it is auto-compressed; a category photo is used if left blank).
+3. **Publish:** Click **Post Listing Free** — your ad appears immediately at the top of nearby results with a **Your Ad** badge.
+4. **Manage listings:** Open **My Ads** to click **Edit** (update details/price/photo) or **Delete** (with confirmation).
+
+### Demo Persistence Note
+This is a client-side demo marketplace with no backend server. Your location, account, posted/edited ads, saved items, and chat threads are saved in your browser's `localStorage`.
+
+---
 
 ## Project Structure
 
@@ -8,69 +82,46 @@ A modern, zero-build, responsive marketplace web app for buying and selling used
 Sound bazar/
 ├── index.html          # Semantic, accessible HTML5 shell with SEO & OG metadata
 ├── css/
-│   └── styles.css      # Custom design tokens, hero textures, animations & accessibility styles
+│   └── styles.css      # Design tokens, hero styling, animations & accessibility
 ├── js/
-│   ├── app.js          # Application bootstrap, event delegation & URL sharing
-│   ├── data.js         # Indian cities/states directory, categories & seed listings
-│   ├── state.js        # Centralized state & safe localStorage persistence
-│   ├── utils.js        # HTML escaping, INR formatting, photo compression & helpers
-│   ├── search.js       # Cached fuzzy search engine (typos, phonetics, synonyms, merged words)
-│   ├── render.js       # Safe DOM rendering for cards, proximity groups & badges
-│   ├── chat.js         # In-built buyer–seller chat & price negotiation drawer
-│   └── modals.js       # Accessible modal stack (Escape, scroll lock, focus restore)
+│   ├── app.js          # App bootstrap, event delegation & shareable URL links
+│   ├── data.js         # Indian locations, categories & seed listings
+│   ├── state.js        # Centralized state & localStorage persistence
+│   ├── utils.js        # Escaping, INR/time formatting, photo compression & helpers
+│   ├── search.js       # Cached fuzzy search engine
+│   ├── render.js       # Safe DOM rendering for cards, badges & proximity groups
+│   ├── chat.js         # In-app chat & price offer engine
+│   └── modals.js       # Accessible modal lifecycle manager
 ├── assets/
 │   ├── favicon.svg     # Vector brand icon
-│   └── images/         # Extracted, cacheable JPEG product photos
+│   └── images/         # Category JPEG product photos
 ├── netlify.toml        # Netlify headers, caching & SPA fallback
 ├── vercel.json         # Vercel headers, caching & SPA rewrites
-└── .gitignore          # Ignore OS, editor, log, and CLI cache files
+└── .gitignore          # Repo-specific ignores
 ```
 
-## Key Features
+---
 
-- **Location-first discovery:** Prioritizes sellers in your city → your state → across India, with quick city switching and custom state/city filters.
-- **Smart fuzzy search:** Handles typos, missing vowels, phonetic spellings (`spekar`, `amplifire`, `ahujaa`), DJ slang (`box`, `base`, `rig`), and merged words (`jblspeaker`).
-- **In-app chat & offers:** Built-in thread drawer with quick chips, price negotiation offers, contextual auto-replies, and thread deletion.
-- **Post, edit & delete ads:** Full listing CRUD with client-side photo resizing/compression (prevents `localStorage` overflow) and an in-app delete confirmation dialog.
-- **Shareable listing links:** Copy a direct `?listing=<id>` URL that opens the item automatically on load.
-- **Hardened & accessible:** All dynamic templates escape user input (XSS protection), valid Tailwind v3 classes, ARIA modal semantics, keyboard `Escape`/Enter support, and reduced-motion styles.
+## Run Locally
 
-## 1. Run Locally
+Because the app uses native ES modules (`<script type="module">`), open it through a local HTTP server instead of double-clicking `index.html`:
 
-> **Note:** Because the app uses native ES modules (`<script type="module">`), open it through a local HTTP server rather than double-clicking `index.html`.
-
-### Option A: Node.js
+**Node.js**
 ```bash
 npx serve -s . -l 3000
 ```
 Open: http://localhost:3000
 
-### Option B: Python
+**Python**
 ```bash
-python3 -m http.server 8000
-# Windows: python -m http.server 8000
+python -m http.server 8000
 ```
 Open: http://localhost:8000
 
-## 2. Host for Free
+---
 
-### Option A: Netlify Drop (Fastest — no Git required)
-1. Go to https://app.netlify.com/drop
-2. Drag and drop this folder onto the page.
-3. Get an instant live HTTPS URL.
+## Host for Free
 
-### Option B: Vercel CLI
-```bash
-npx vercel --prod
-```
-
-### Option C: GitHub Pages
-```bash
-git init
-git add .
-git commit -m "Upgrade SoundBazaar India to modular v2"
-git branch -M main
-git remote add origin https://github.com/<your-username>/soundbazaar-india.git
-git push -u origin main
-```
-Then open Repository → Settings → Pages → Deploy from `main` branch (`/root`).
+- **Netlify Drop:** Drag the project folder onto https://app.netlify.com/drop for an instant HTTPS URL (`netlify.toml` is preconfigured).
+- **Vercel:** Run `npx vercel --prod` or import the GitHub repo at https://vercel.com/new (`vercel.json` is preconfigured).
+- **GitHub Pages:** Push to GitHub, then open **Settings → Pages → Deploy from a branch** → select `main` and `/ (root)`.
