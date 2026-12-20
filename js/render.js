@@ -205,9 +205,9 @@ function createCardHTML(item) {
 
         <div class="space-y-2 pt-2 border-t border-slate-100">
           <div class="flex items-center justify-between gap-1 text-[10px] sm:text-[11px] text-slate-500">
-            <span class="truncate flex items-center gap-1">
+            <span class="truncate flex items-center gap-1 min-w-0">
               <i data-lucide="map-pin" class="w-3 h-3 text-orange-500 shrink-0"></i>
-              <span class="truncate">${safeCity}</span><span class="hidden sm:inline">, ${safeArea}</span>
+              <span class="truncate">${safeCity}<span class="hidden sm:inline">, ${safeArea}</span></span>
             </span>
             <span class="shrink-0 hidden sm:inline">${timeLabel}</span>
           </div>
@@ -417,4 +417,5 @@ export function renderAll() {
   renderCategoryPills();
   renderLocationScopes();
   renderListings();
+  refreshIcons();
 }

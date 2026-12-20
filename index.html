@@ -72,29 +72,29 @@
       </button>
 
       <!-- Desktop Search -->
-      <div class="hidden md:flex flex-1 max-w-md relative">
+      <div class="hidden md:flex flex-1 min-w-[200px] max-w-md relative">
         <label for="desktopSearchInput" class="sr-only">Search DJ gear</label>
         <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-        <input id="desktopSearchInput" type="search" autocomplete="off" placeholder="Search JBL, Ahuja, 18&quot; bass, mixer, amp..." class="w-full pl-10 pr-4 py-2 text-sm bg-slate-100 border border-transparent focus:bg-white focus:border-orange-400 focus:ring-2 focus:ring-orange-100 rounded-xl outline-none transition" />
+        <input id="desktopSearchInput" type="search" autocomplete="off" placeholder="Search JBL, Ahuja, bass, amp..." class="w-full pl-10 pr-4 py-2 text-sm bg-slate-100 border border-transparent focus:bg-white focus:border-orange-400 focus:ring-2 focus:ring-orange-100 rounded-xl outline-none transition" />
       </div>
 
       <!-- Nav Actions -->
       <nav class="flex items-center gap-1 sm:gap-1.5 shrink-0" aria-label="Primary actions">
-        <button id="navChatsBtn" type="button" class="hidden sm:flex relative p-2 sm:px-3 sm:py-2 rounded-xl text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition items-center gap-1.5 text-sm font-medium" title="In-App Chats" aria-label="In-App Chats">
+        <button id="navChatsBtn" type="button" class="hidden sm:flex relative p-2 xl:px-3 xl:py-2 rounded-xl text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition items-center gap-1.5 text-sm font-medium whitespace-nowrap" title="In-App Chats" aria-label="In-App Chats">
           <i data-lucide="message-circle" class="w-5 h-5"></i>
-          <span class="hidden lg:inline">Chats</span>
-          <span id="chatCountBadge" class="hidden absolute -top-0.5 -right-0.5 sm:static bg-orange-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full leading-none">0</span>
+          <span class="hidden xl:inline">Chats</span>
+          <span id="chatCountBadge" class="hidden absolute -top-0.5 -right-0.5 xl:static bg-orange-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full leading-none">0</span>
         </button>
 
-        <button id="navSavedBtn" type="button" class="hidden sm:flex relative p-2 sm:px-3 sm:py-2 rounded-xl text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition items-center gap-1.5 text-sm font-medium" title="Saved Gear" aria-label="Saved Gear">
+        <button id="navSavedBtn" type="button" class="hidden sm:flex relative p-2 xl:px-3 xl:py-2 rounded-xl text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition items-center gap-1.5 text-sm font-medium whitespace-nowrap" title="Saved Gear" aria-label="Saved Gear">
           <i data-lucide="heart" class="w-5 h-5"></i>
-          <span class="hidden lg:inline">Saved</span>
-          <span id="savedCountBadge" class="hidden bg-slate-200 text-slate-800 text-[10px] font-bold px-1.5 py-0.5 rounded-full leading-none">0</span>
+          <span class="hidden xl:inline">Saved</span>
+          <span id="savedCountBadge" class="hidden absolute -top-0.5 -right-0.5 xl:static bg-slate-200 text-slate-800 text-[10px] font-bold px-1.5 py-0.5 rounded-full leading-none">0</span>
         </button>
 
-        <button id="navMyAdsBtn" type="button" class="hidden sm:flex px-3 py-2 rounded-xl text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition items-center gap-1.5 text-sm font-medium" title="My Posted Ads" aria-label="My Posted Ads">
+        <button id="navMyAdsBtn" type="button" class="hidden sm:flex p-2 xl:px-3 xl:py-2 rounded-xl text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition items-center gap-1.5 text-sm font-medium whitespace-nowrap" title="My Posted Ads" aria-label="My Posted Ads">
           <i data-lucide="tag" class="w-4 h-4"></i>
-          <span class="hidden lg:inline">My Ads</span>
+          <span class="hidden xl:inline">My Ads</span>
         </button>
 
         <button id="authNavBtn" type="button" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl border border-slate-200 hover:border-orange-300 hover:bg-orange-50 text-slate-700 hover:text-orange-700 text-xs sm:text-sm font-semibold transition flex items-center gap-1 sm:gap-1.5 min-h-[36px] sm:min-h-[38px] shrink-0 whitespace-nowrap" title="Login or Account">
@@ -182,39 +182,42 @@
       <div id="categoryPills" class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-0.5" role="group" aria-label="Gear categories"></div>
 
       <!-- Location Scope + Filters Row -->
-      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2 pt-2 border-t border-slate-100">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 pt-2 border-t border-slate-100">
         <!-- Location Scope Segmented Pills -->
-        <div class="flex flex-col sm:flex-row sm:items-center gap-2 min-w-0">
+        <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 min-w-0">
           <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider hidden sm:inline shrink-0">Location:</span>
           <div id="locationScopeGroup" class="grid grid-cols-4 sm:inline-flex items-center gap-1 bg-slate-100 p-1 rounded-xl w-full sm:w-auto shrink-0" role="group" aria-label="Location proximity filter">
-            <button data-scope="nearby" type="button" class="scope-btn px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-lg text-[11px] sm:text-xs font-semibold transition text-center whitespace-nowrap">
+            <button data-scope="nearby" type="button" aria-pressed="true" class="scope-btn px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-lg text-[11px] sm:text-xs font-semibold transition text-center whitespace-nowrap bg-white text-orange-700 shadow-sm">
               <span class="sm:hidden">Nearby</span>
-              <span class="hidden sm:inline">Nearby First (City → State)</span>
+              <span class="hidden sm:inline xl:hidden">Nearby First</span>
+              <span class="hidden xl:inline">Nearby First (City → State)</span>
             </button>
-            <button data-scope="city" type="button" class="scope-btn px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-lg text-[11px] sm:text-xs font-semibold transition text-center whitespace-nowrap">
-              <span class="sm:hidden">My City</span>
-              <span class="hidden sm:inline">My City Only</span>
+            <button data-scope="city" type="button" aria-pressed="false" class="scope-btn px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-lg text-[11px] sm:text-xs font-semibold transition text-center whitespace-nowrap text-slate-600 hover:text-slate-900">
+              <span class="xl:hidden">My City</span>
+              <span class="hidden xl:inline">My City Only</span>
             </button>
-            <button data-scope="state" type="button" class="scope-btn px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-lg text-[11px] sm:text-xs font-semibold transition text-center whitespace-nowrap">
-              <span class="sm:hidden">My State</span>
-              <span class="hidden sm:inline">My State Only</span>
+            <button data-scope="state" type="button" aria-pressed="false" class="scope-btn px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-lg text-[11px] sm:text-xs font-semibold transition text-center whitespace-nowrap text-slate-600 hover:text-slate-900">
+              <span class="xl:hidden">My State</span>
+              <span class="hidden xl:inline">My State Only</span>
             </button>
-            <button data-scope="custom" type="button" class="scope-btn px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-lg text-[11px] sm:text-xs font-semibold transition text-center whitespace-nowrap">
-              <span class="sm:hidden">Custom</span>
-              <span class="hidden sm:inline">Pick State/City</span>
+            <button data-scope="custom" type="button" aria-pressed="false" class="scope-btn px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-lg text-[11px] sm:text-xs font-semibold transition text-center whitespace-nowrap text-slate-600 hover:text-slate-900">
+              <span class="xl:hidden">Custom</span>
+              <span class="hidden xl:inline">Pick State/City</span>
             </button>
           </div>
 
-          <div id="customLocationFilters" class="hidden grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto shrink-0">
-            <label for="filterStateSelect" class="sr-only">Filter by state</label>
-            <select id="filterStateSelect" class="w-full sm:w-auto text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-2 sm:py-1.5 font-medium text-slate-700 outline-none focus:border-orange-500 min-w-0"></select>
-            <label for="filterCitySelect" class="sr-only">Filter by city</label>
-            <select id="filterCitySelect" class="w-full sm:w-auto text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-2 sm:py-1.5 font-medium text-slate-700 outline-none focus:border-orange-500 min-w-0"></select>
+          <div id="customLocationFilters" class="hidden w-full sm:w-auto shrink-0">
+            <div class="grid grid-cols-2 sm:flex items-center gap-2">
+              <label for="filterStateSelect" class="sr-only">Filter by state</label>
+              <select id="filterStateSelect" class="w-full sm:w-auto text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-2 sm:py-1.5 font-medium text-slate-700 outline-none focus:border-orange-500 min-w-0"></select>
+              <label for="filterCitySelect" class="sr-only">Filter by city</label>
+              <select id="filterCitySelect" class="w-full sm:w-auto text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-2 sm:py-1.5 font-medium text-slate-700 outline-none focus:border-orange-500 min-w-0"></select>
+            </div>
           </div>
         </div>
 
         <!-- Condition, Budget & Sort (Desktop inline) -->
-        <div class="hidden md:flex flex-wrap items-center gap-2">
+        <div class="hidden md:flex flex-wrap lg:flex-nowrap items-center gap-2 shrink-0">
           <label for="conditionFilter" class="sr-only">Condition</label>
           <select id="conditionFilter" class="text-xs bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 font-medium text-slate-700 outline-none focus:border-orange-500">
             <option value="all">Any Condition</option>
@@ -403,7 +406,7 @@
                     Verified
                   </span>
                 </div>
-                <div class="text-xs text-slate-500 mt-0.5">Local DJ Audio Seller • Usually replies in 10 mins</div>
+                <div class="text-xs text-slate-500 mt-0.5 truncate">Local DJ Seller • Replies in ~10 mins</div>
               </div>
             </div>
 

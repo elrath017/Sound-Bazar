@@ -804,6 +804,11 @@ function init() {
     }, 150)
   );
 
+  // Ensure default controls match Nearby First
+  state.locationScope = 'nearby';
+  state.sortBy = 'nearest';
+  document.getElementById('sortSelect').value = 'nearest';
+
   // Render starter catalog immediately, then hydrate live Firebase data
   rebuildMergedListings();
   renderAll();
@@ -818,4 +823,9 @@ function init() {
   }
 }
 
-window.addEventListener('DOMContentLoaded', init);
+// Run immediately if DOMContentLoaded already fired (e.g., after top-level await in ES modules)
+if (document.readyState === 'loading') {
+  window.addEventListener('DOMContentLoaded', init, { once: true });
+} else {
+  init();
+}
